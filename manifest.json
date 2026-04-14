@@ -1,0 +1,16 @@
+{
+  "name": "Life System 1.0",
+  "short_name": "Life System",
+  "description": "Gamify your real life. Deep profiling, personalised tasks, System 1.0 AI.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#030812",
+  "theme_color": "#030812",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "categories": ["lifestyle", "health", "productivity"]
+}

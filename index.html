@@ -1,0 +1,2601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#030812">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Life System">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<title>Life System 1.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+/* ── TOKENS ── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+/* Remove 300ms tap delay on interactive elements only */
+button,.btn,.nb,.ch,.stl,.qcard,.iqo,.sfc{
+  touch-action:manipulation;
+  cursor:pointer;
+}
+:root{
+  --b:#00d4ff;--bdim:rgba(0,212,255,.12);--bg2:rgba(0,212,255,.22);--bglo:rgba(0,212,255,.28);
+  --g:#ffd700;--gdim:rgba(255,215,0,.12);--gglo:rgba(255,215,0,.28);
+  --r:#ff4757;--gr:#2ed573;--pu:#b44fff;
+  --bg:#030812;--c2:rgba(4,14,28,.97);--c3:rgba(0,18,38,.9);
+  --tx:#e8f4ff;--tx2:#7ab3d4;--tx3:#3a6080;
+  --bd:rgba(0,212,255,.17);--bd2:rgba(0,212,255,.36);
+  --str:#ff6b6b;--int:#74b9ff;--agi:#55efc4;--vit:#fd79a8;--wil:#a29bfe;--per:#ffeaa7;
+}
+html{height:100%;height:-webkit-fill-available}
+body{min-height:100dvh;overflow:hidden;background:var(--bg);color:var(--tx);font-family:'Rajdhani',sans-serif;font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+/* ── BG ── */
+#bgg{position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.018) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+#bgl{position:fixed;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(0,212,255,.048) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+/* ── SHELL ── */
+#app{position:relative;z-index:1;height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;width:100%}
+#view{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+#view::-webkit-scrollbar{display:none}
+.page{display:none;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));min-height:100%}
+.page.active{display:block;animation:pgi .32s cubic-bezier(.4,0,.2,1)}
+@keyframes pgi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── NAV ── */
+#bnav{background:var(--c2);border-top:1px solid var(--bd);flex-shrink:0;z-index:50;padding-bottom:max(env(safe-area-inset-bottom,0px),0px)}
+#bni{display:flex;width:100%;height:54px}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:none;color:var(--tx3);cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:9px;letter-spacing:.8px;text-transform:uppercase;transition:color .2s;position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-height:54px}
+.nb.on{color:var(--b)}
+.nb.on .ni{filter:drop-shadow(0 0 5px var(--b))}
+.ni{font-size:19px;line-height:1;transition:transform .2s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.nb.on .ni{transform:translateY(-2px) scale(1.1)}
+.nb-ink{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:2px;background:var(--b);border-radius:1px;transition:width .26s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.nb.on .nb-ink{width:28px}
+
+/* ── HEADER ── */
+.ph{padding:15px 18px 11px;border-bottom:1px solid var(--bd);background:var(--c2);position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.ph-tag{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--b);opacity:.68;margin-bottom:2px}
+.ph-title{font-family:'Orbitron',monospace;font-size:17px;font-weight:700}
+
+/* ── COMMON ── */
+.sep{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--b);text-transform:uppercase;display:flex;align-items:center;gap:10px;margin:16px 18px 12px}
+.sep::after{content:'';flex:1;height:1px;background:var(--bd)}
+.card{background:var(--c2);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:0 18px 12px}
+
+.btn{display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;border:none;border-radius:8px;cursor:pointer;width:100%;padding:15px 18px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.btn:active{opacity:.75}
+.btn-blue{background:var(--b);color:#000;box-shadow:0 0 20px var(--bglo)}
+.btn-gold{background:var(--g);color:#000;box-shadow:0 0 20px var(--gglo)}
+.btn-ghost{background:transparent;color:var(--b);border:1px solid var(--bd2)}
+.btn-ghost:active{background:var(--bdim)}
+.btn-sm{font-size:10px;padding:9px 14px}
+.btn-red{background:rgba(255,71,87,.1);color:var(--r);border:1px solid rgba(255,71,87,.24)}
+.btn-green{background:rgba(46,213,115,.11);color:var(--gr);border:1px solid rgba(46,213,115,.28);font-size:13px;padding:15px 18px;border-radius:12px;letter-spacing:1px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn-green:active{opacity:.75}
+.btn-orange{background:rgba(255,165,0,.12);color:#ffa500;border:1px solid rgba(255,165,0,.3);font-size:13px;padding:15px 18px;border-radius:12px;letter-spacing:1px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn-orange:active{opacity:.75}
+
+/* ── ONBOARDING ── */
+#ob{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;height:100vh;height:100dvh}
+.obs{display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+.obs.on{display:flex;animation:pgi .32s cubic-bezier(.4,0,.2,1)}
+.gwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;text-align:center;overflow-y:auto}
+.gwrap::-webkit-scrollbar{display:none}
+.gring{width:136px;height:136px;border-radius:50%;border:2px solid var(--b);position:relative;margin:0 auto 22px;box-shadow:0 0 40px var(--bglo),inset 0 0 26px var(--bdim);animation:rp 3s ease-in-out infinite;flex-shrink:0}
+.gring::before{content:'';position:absolute;inset:12px;border-radius:50%;border:1px solid rgba(0,212,255,.26);animation:rp 3s ease-in-out infinite reverse}
+.gring::after{content:'';position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle,rgba(0,212,255,.13) 0%,transparent 70%);animation:ig 2.2s ease-in-out infinite}
+.gsym{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:36px;font-weight:900;color:var(--b);text-shadow:0 0 16px var(--b);z-index:1}
+@keyframes rp{0%,100%{box-shadow:0 0 20px var(--bglo),inset 0 0 16px var(--bdim)}50%{box-shadow:0 0 55px var(--bglo),inset 0 0 34px rgba(0,212,255,.15)}}
+@keyframes ig{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.1)}}
+.stag{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--b);letter-spacing:4px;text-transform:uppercase;margin-bottom:8px;opacity:.72}
+.btitle{font-family:'Orbitron',monospace;font-size:22px;font-weight:900;line-height:1.2;margin-bottom:8px;text-shadow:0 0 24px rgba(0,212,255,.18)}
+.btitle span{color:var(--b)}
+.bsub{font-size:14px;color:var(--tx2);line-height:1.6;margin-bottom:22px;max-width:296px}
+.ttext{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--b);background:var(--bdim);border:1px solid var(--bd);border-radius:6px;padding:9px 16px;margin-bottom:22px;white-space:nowrap;overflow:hidden}
+.obhdr{padding:12px 18px 9px;border-bottom:1px solid var(--bd);background:var(--c3);flex-shrink:0;backdrop-filter:blur(10px)}
+.obphase{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--b);opacity:.65;margin-bottom:2px}
+.obtitle{font-family:'Orbitron',monospace;font-size:15px;font-weight:700}
+.pbar-wrap{height:3px;background:rgba(0,212,255,.07);border-radius:2px;overflow:hidden;margin-top:8px}
+.pbar{height:100%;background:var(--b);border-radius:2px;transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 5px var(--b)}
+.obbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding:14px 18px 18px}
+.obbody::-webkit-scrollbar{display:none}
+.obfoot{flex-shrink:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--bg) 65%,transparent)}
+.osep{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--b);text-transform:uppercase;display:flex;align-items:center;gap:8px;margin:16px 0 10px}
+.osep::after{content:'';flex:1;height:1px;background:var(--bd)}
+.fl{display:block;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--tx2);text-transform:uppercase;margin-bottom:6px}
+.f{margin-bottom:14px}
+.inp{width:100%;background:rgba(0,16,34,.55);border:1px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'Rajdhani',sans-serif;font-size:16px;padding:13px 14px;outline:none;transition:border-color .18s,box-shadow .18s;appearance:none;-webkit-appearance:none}
+.inp:focus{border-color:var(--b);box-shadow:0 0 9px var(--bdim);background:rgba(0,22,48,.6)}
+.inp option{background:#071428}
+.urow{display:flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;transition:border-color .18s}
+.urow:focus-within{border-color:var(--b);box-shadow:0 0 9px var(--bdim)}
+.urow input{flex:1;background:rgba(0,16,34,.55);border:none;outline:none;color:var(--tx);font-family:'Rajdhani',sans-serif;font-size:16px;padding:13px 14px;touch-action:manipulation}
+.utag{background:rgba(0,212,255,.07);border-left:1px solid var(--bd);padding:0 13px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--b);display:flex;align-items:center;letter-spacing:1px}
+.tcol{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+
+/* ── CHOICE CARDS ── */
+.cl{display:flex;flex-direction:column;gap:7px}
+.cl2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ch{display:flex;align-items:center;gap:11px;background:rgba(0,14,30,.5);border:1.5px solid var(--bd);border-radius:11px;padding:12px 13px;cursor:pointer;min-height:48px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.ch:active{opacity:.78}
+.ch.on{background:var(--bdim);border-color:var(--b)}
+.chi{width:20px;height:20px;border-radius:50%;border:2px solid var(--tx3);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .16s}
+.ch.on .chi{border-color:var(--b);background:var(--b)}
+.chd{width:7px;height:7px;border-radius:50%;background:var(--bg);opacity:0;transform:scale(0);transition:opacity .16s,transform .16s}
+.ch.on .chd{opacity:1;transform:scale(1)}
+.ch.multi .chi{border-radius:4px}
+.chck{font-size:11px;color:#000;opacity:0;transition:opacity .14s}
+.ch.multi.on .chck{opacity:1}
+.ch.multi.on .chi{background:var(--b);border-color:var(--b)}
+.ch-ico{font-size:17px;flex-shrink:0}
+.ch-lbl{font-size:14px;color:var(--tx);line-height:1.3;flex:1}
+
+/* ── SLIDERS ── */
+.sb{padding:3px 0}
+.sv{text-align:center;font-family:'Orbitron',monospace;font-size:22px;font-weight:700;color:var(--b);margin-bottom:7px}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;height:5px;background:rgba(0,212,255,.11);border-radius:3px;outline:none;margin-bottom:7px;touch-action:pan-x;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--b);box-shadow:0 0 9px var(--bglo);border:3px solid var(--bg);cursor:pointer;transition:transform .13s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--b);border:3px solid var(--bg)}
+.se{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--tx3)}
+
+/* ── IQ TEST ── */
+.iqhdr{padding:15px 18px;background:var(--bdim);border-bottom:1px solid var(--bd);text-align:center;flex-shrink:0}
+.iqcnt{font-family:'Orbitron',monospace;font-size:11px;color:var(--b);margin-bottom:5px}
+.iqtt{height:3px;background:rgba(255,215,0,.07);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.iqtf{height:100%;background:var(--g);border-radius:2px;box-shadow:0 0 4px var(--gglo)}
+.iqq{font-size:16px;font-weight:600;line-height:1.5;white-space:pre-line}
+.iqs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 18px;display:flex;flex-direction:column;gap:8px}
+.iqo{display:flex;align-items:center;gap:11px;background:rgba(0,14,30,.5);border:1.5px solid var(--bd);border-radius:11px;padding:13px 14px;cursor:pointer;font-size:14px;color:var(--tx);min-height:50px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.iqo:active{opacity:.78}
+.iqo.sel{background:var(--bdim);border-color:var(--b)}
+.iqo.ok{background:rgba(46,213,115,.1);border-color:var(--gr);color:var(--gr)}
+.iqo.bad{background:rgba(255,71,87,.1);border-color:var(--r);color:var(--r)}
+.opl{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--tx3);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:10px;flex-shrink:0;transition:all .16s}
+.iqo.sel .opl{background:var(--b);border-color:var(--b);color:#000}
+.iqo.ok .opl{background:var(--gr);border-color:var(--gr);color:#000}
+.iqo.bad .opl{background:var(--r);border-color:var(--r);color:#000}
+
+/* ── ANALYSIS LOADER ── */
+.awrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center}
+.sring{width:74px;height:74px;border-radius:50%;border:2px solid var(--bd);border-top-color:var(--b);animation:spin 1s linear infinite;margin:0 auto 20px;box-shadow:0 0 16px var(--bglo)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blink{animation:bk 1.5s ease-in-out infinite}
+@keyframes bk{0%,100%{opacity:1}50%{opacity:.22}}
+
+/* ── DASHBOARD HERO ── */
+.dhero{text-align:center;padding:22px 18px 14px;background:linear-gradient(to bottom,rgba(0,22,48,.5),transparent)}
+.dring{width:112px;height:112px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:40px;font-weight:900;border:3px solid;margin:0 auto 11px;animation:pop .58s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes pop{from{transform:scale(0) rotate(-180deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.dname{font-family:'Orbitron',monospace;font-size:17px;font-weight:900;margin-bottom:2px}
+.dclass{font-size:13px;color:var(--tx2);letter-spacing:.8px;margin-bottom:10px}
+.lvbadge{display:inline-flex;align-items:center;gap:5px;font-family:'Orbitron',monospace;font-size:10px;letter-spacing:2px;color:var(--g);border:1px solid rgba(255,215,0,.24);background:var(--gdim);border-radius:5px;padding:4px 11px;margin-bottom:12px}
+
+/* ── XP ── */
+.xpc{background:var(--c2);border:1px solid var(--bd);border-radius:11px;padding:12px 15px;margin:0 18px 12px}
+.xpr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.xl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--tx2);letter-spacing:2px}
+.xn{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--g)}
+.xtr{height:7px;background:rgba(255,215,0,.07);border-radius:4px;overflow:hidden}
+.xfl{height:100%;background:linear-gradient(90deg,var(--g),#ffb300);border-radius:4px;transition:width 1.1s cubic-bezier(.4,0,.2,1);box-shadow:0 0 7px var(--gglo)}
+
+/* ── STAT TILES ── */
+.s6{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 18px;margin-bottom:14px}
+@media(max-width:360px){.s6{grid-template-columns:repeat(2,1fr)}}
+.stl{background:var(--c2);border:1.5px solid var(--bd);border-radius:11px;padding:11px 7px;text-align:center;cursor:pointer;touch-action:manipulation;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.stl:active{opacity:.75;background:var(--bdim)}
+.stn{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:2px;margin-bottom:4px}
+.stv{font-family:'Orbitron',monospace;font-size:24px;font-weight:900;line-height:1;margin-bottom:5px}
+.stb{height:3px;background:rgba(255,255,255,.05);border-radius:2px;overflow:hidden;width:100%}
+.stbf{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(.4,0,.2,1) .18s}
+
+/* ── RADAR ── */
+.rw{padding:0 18px 8px;display:flex;justify-content:center}
+canvas{max-width:260px;max-height:260px}
+
+/* ── TASK CARDS ── */
+.qlist{padding:0 18px;display:flex;flex-direction:column;gap:8px;margin-bottom:11px}
+.qcard{background:var(--c2);border:1.5px solid var(--bd);border-radius:12px;padding:13px;cursor:pointer;transition:opacity .14s;position:relative;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,212,255,.1);z-index:1}
+.qcard:active{opacity:.78}
+.qcard::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--b);pointer-events:none}
+.qcard:active{opacity:.78}
+.qcard.done{opacity:.38}
+.qcard.done::before{background:var(--gr)}
+.qrow{display:flex;align-items:flex-start;gap:10px}
+.qico{font-size:19px;flex-shrink:0;margin-top:1px}
+.qbody{flex:1;min-width:0}
+.qname{font-size:14px;font-weight:700;color:var(--tx);margin-bottom:2px;line-height:1.3}
+.qdetail{font-size:12px;color:var(--tx3);line-height:1.4;margin-bottom:5px}
+.qt{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--b);margin-bottom:4px;letter-spacing:.4px}
+.qm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qxp{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--g);letter-spacing:1px}
+.qtg{font-family:'Share Tech Mono',monospace;font-size:8px;border:1px solid;border-radius:3px;padding:1px 5px}
+.qchk{width:26px;height:26px;border-radius:50%;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .18s;font-size:12px;color:transparent;margin-top:1px}
+.qcard.done .qchk{background:var(--gr);border-color:var(--gr);color:#000}
+
+/* ── COMPLETE ALL BUTTON AREA ── */
+.cta-wrap{padding:4px 18px 16px;display:flex;flex-direction:column;gap:8px}
+.cta-msg{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--tx2);text-align:center;padding:10px;background:var(--c2);border:1px solid var(--bd);border-radius:8px;line-height:1.5;display:none}
+.cta-msg.show{display:block}
+.bonus-badge{background:rgba(255,165,0,.1);border:1px solid rgba(255,165,0,.3);border-radius:8px;padding:10px 14px;text-align:center;font-size:12px;color:#ffa500;font-family:'Share Tech Mono',monospace;letter-spacing:1px;display:none}
+.bonus-badge.show{display:block}
+
+/* ── COUNTDOWN TIMER ── */
+.timer-block{display:none;background:var(--c2);border:1.5px solid var(--bd);border-radius:14px;padding:18px 16px;margin:0 0 4px;text-align:center;animation:pgi .4s cubic-bezier(.4,0,.2,1)}
+.timer-block.show{display:block}
+.timer-label{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--b);opacity:.7;margin-bottom:10px;text-transform:uppercase}
+.timer-digits{display:flex;align-items:center;justify-content:center;gap:6px}
+.timer-unit{display:flex;flex-direction:column;align-items:center;gap:4px}
+.timer-num{font-family:'Orbitron',monospace;font-size:32px;font-weight:900;color:var(--tx);line-height:1;background:rgba(0,212,255,.06);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;min-width:56px}
+.timer-sep{font-family:'Orbitron',monospace;font-size:26px;font-weight:900;color:var(--b);opacity:.5;margin-bottom:14px}
+.timer-uname{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx3);letter-spacing:2px}
+.timer-done-msg{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--gr);margin-top:12px;letter-spacing:1px;opacity:.85}
+.cta-msg{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--tx2);text-align:center;padding:10px;background:var(--c2);border:1px solid var(--bd);border-radius:8px;line-height:1.5;display:none}
+.cta-msg.show{display:block}
+
+/* ── AI PANEL ── */
+.aipanel{margin:0 18px 13px;background:var(--c2);border:1.5px solid var(--bd);border-radius:12px;overflow:hidden}
+.aihdr{display:flex;align-items:center;gap:9px;padding:11px 13px;border-bottom:1px solid var(--bd);background:rgba(0,212,255,.03)}
+.aidot{width:7px;height:7px;border-radius:50%;background:var(--b);box-shadow:0 0 5px var(--b);animation:ap 2s infinite;flex-shrink:0}
+@keyframes ap{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.32;transform:scale(.8)}}
+.ainame{font-family:'Orbitron',monospace;font-size:12px;font-weight:900;color:var(--b)}
+.aiver{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx3);letter-spacing:2px;margin-left:auto}
+.aibody{padding:13px;font-size:13px;color:var(--tx2);line-height:1.75;min-height:68px}
+.aibody.loading{display:flex;align-items:center;justify-content:center;color:var(--tx3);font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px}
+.aiacts{padding:0 12px 12px;display:flex;gap:6px;flex-wrap:wrap}
+
+/* ── HABITS PANEL ── */
+.habits-panel{margin:0 18px 13px;background:var(--c2);border:1.5px solid rgba(255,215,0,.22);border-radius:12px;overflow:hidden}
+.habits-hdr{padding:11px 13px;border-bottom:1px solid rgba(255,215,0,.14);background:rgba(255,215,0,.04);display:flex;align-items:center;gap:9px}
+.habits-icon{font-size:16px}
+.habits-title{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--g)}
+.habits-body{padding:13px;display:flex;flex-direction:column;gap:10px}
+.habit-item{display:flex;align-items:flex-start;gap:10px}
+.habit-num{font-family:'Orbitron',monospace;font-size:11px;color:var(--g);font-weight:700;min-width:20px;padding-top:1px}
+.habit-text{font-size:13px;color:var(--tx2);line-height:1.6;flex:1}
+.habit-text strong{color:var(--tx)}
+
+/* ── STAT SHEET ── */
+#ssheet{position:fixed;inset:0;z-index:300;pointer-events:none}
+#ssheet.show{pointer-events:all}
+#sbg{position:absolute;inset:0;background:rgba(3,8,18,.76);opacity:0;transition:opacity .24s cubic-bezier(.4,0,.2,1)}
+#ssheet.show #sbg{opacity:1}
+#scard{position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);width:100%;max-width:480px;max-height:80vh;overflow-y:auto;background:var(--c2);border-top:1px solid var(--bd);border-top-left-radius:20px;border-top-right-radius:20px;padding:20px 20px calc(32px + env(safe-area-inset-bottom,0px));transition:transform .28s cubic-bezier(.4,0,.2,1)}
+#scard::-webkit-scrollbar{display:none}
+#ssheet.show #scard{transform:translateX(-50%) translateY(0)}
+.sc-pill{width:34px;height:4px;background:var(--bd2);border-radius:2px;margin:0 auto 15px}
+
+/* ── HISTORY ── */
+.hempty{text-align:center;padding:48px 20px;color:var(--tx3);font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;line-height:2.3}
+.logitem{display:flex;align-items:center;gap:10px;background:var(--c2);border:1px solid var(--bd);border-radius:11px;padding:11px 14px;margin:0 18px 8px}
+.logday{font-family:'Orbitron',monospace;font-size:11px;color:var(--b);min-width:50px;font-weight:700}
+.logq{font-size:13px;color:var(--tx);flex:1}
+.logxp{font-family:'Orbitron',monospace;font-size:11px;font-weight:700;color:var(--g)}
+
+/* ── PROFILE ── */
+.phero{text-align:center;padding:22px 18px 14px}
+.avring{width:82px;height:82px;border-radius:50%;border:2px solid var(--b);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:var(--b);box-shadow:0 0 24px var(--bglo),inset 0 0 14px var(--bdim)}
+.pname{font-family:'Orbitron',monospace;font-size:17px;font-weight:900;margin-bottom:2px}
+.psub{font-size:13px;color:var(--tx2);letter-spacing:.7px;margin-bottom:11px}
+.irow{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bd);gap:10px}
+.irow:last-child{border-bottom:none}
+.ikey{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--tx3);letter-spacing:1px;flex-shrink:0;padding-top:1px}
+.ival{font-size:13px;color:var(--tx);font-weight:600;text-align:right;line-height:1.4}
+.dzone{margin:0 18px 12px;background:rgba(255,71,87,.05);border:1px solid rgba(255,71,87,.15);border-radius:11px;padding:12px 15px}
+.dztitle{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--r);margin-bottom:8px}
+/* ── API KEY SECTION ── */
+.api-section{margin:0 18px 12px;background:var(--c2);border:1.5px solid rgba(0,212,255,.28);border-radius:12px;overflow:hidden}
+.api-hdr{padding:12px 14px;border-bottom:1px solid var(--bd);background:rgba(0,212,255,.04);display:flex;align-items:center;gap:9px}
+.api-hdr-dot{width:7px;height:7px;border-radius:50%;background:var(--b);box-shadow:0 0 5px var(--b);flex-shrink:0}
+.api-hdr-title{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--b)}
+.api-hdr-badge{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx3);letter-spacing:2px;margin-left:auto}
+.api-body{padding:13px 14px}
+.api-desc{font-size:12px;color:var(--tx2);line-height:1.6;margin-bottom:11px}
+.api-row{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}
+.api-inp{flex:1;background:rgba(0,16,34,.6);border:1.5px solid var(--bd);border-radius:8px;color:var(--tx);font-family:'Share Tech Mono',monospace;font-size:12px;padding:11px 13px;outline:none;transition:border-color .18s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.api-inp:focus{border-color:var(--b);box-shadow:0 0 8px var(--bdim)}
+.api-inp::placeholder{color:var(--tx3)}
+.api-save-btn{background:var(--b);color:#000;border:none;border-radius:8px;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;letter-spacing:1px;padding:0 14px;cursor:pointer;touch-action:manipulation;flex-shrink:0;min-width:60px}
+.api-save-btn:active{opacity:.8}
+.api-status{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;padding:6px 9px;border-radius:6px;display:none;text-align:center}
+.api-status.ok{display:block;color:var(--gr);background:rgba(46,213,115,.1);border:1px solid rgba(46,213,115,.22)}
+.api-status.err{display:block;color:var(--r);background:rgba(255,71,87,.1);border:1px solid rgba(255,71,87,.22)}
+.api-link{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--b);opacity:.65;letter-spacing:1px;text-decoration:none}
+.api-model-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.api-model-btn{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:1px;padding:5px 10px;border-radius:5px;background:transparent;border:1px solid var(--bd);color:var(--tx2);cursor:pointer;touch-action:manipulation;transition:all .15s}
+.api-model-btn.on{background:var(--bdim);border-color:var(--b);color:var(--b)}
+
+/* ── UNLOCK BONUS BUTTON (below timer) ── */
+.unlock-bonus-btn{display:none;background:linear-gradient(135deg,rgba(255,165,0,.14),rgba(255,165,0,.06));color:#ffa500;border:1.5px solid rgba(255,165,0,.35);font-family:'Orbitron',monospace;font-size:12px;font-weight:700;letter-spacing:2px;border-radius:10px;padding:14px 18px;width:100%;cursor:pointer;touch-action:manipulation;text-transform:uppercase;animation:pulseOrange 2.5s ease-in-out infinite}
+.unlock-bonus-btn.show{display:block}
+.unlock-bonus-btn:active{opacity:.8;transform:scale(.97)}
+@keyframes pulseOrange{0%,100%{box-shadow:0 0 0 0 rgba(255,165,0,.3)}50%{box-shadow:0 0 0 8px rgba(255,165,0,0)}}
+
+
+/* ── STATS PAGE ── */
+.sfc{margin:0 18px 10px;background:var(--c2);border:1.5px solid var(--bd);border-radius:11px;padding:13px 14px;cursor:pointer;touch-action:manipulation}
+.sfc:active{opacity:.78}
+.sfct{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sfcico{font-size:22px}
+.sfclbl{font-family:'Orbitron',monospace;font-size:13px;font-weight:900;flex:1}
+.sfcfull{font-size:11px;color:var(--tx2);margin-top:1px}
+.sfcval{font-family:'Orbitron',monospace;font-size:24px;font-weight:900}
+.sfcbw{height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;margin-bottom:8px}
+.sfcbf{height:100%;border-radius:3px;transition:width 1.1s cubic-bezier(.4,0,.2,1) .12s}
+.sfcdesc{font-size:12px;color:var(--tx3);line-height:1.6}
+
+/* ── LEVEL UP ── */
+#lvlov{position:fixed;inset:0;z-index:500;background:rgba(3,8,18,.94);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .26s}
+#lvlov.show{opacity:1;pointer-events:all}
+.lvb{font-family:'Orbitron',monospace;font-size:74px;font-weight:900;color:var(--g);text-shadow:0 0 34px var(--gglo);animation:burst .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes burst{from{transform:scale(0)}to{transform:scale(1)}}
+.lvm{font-family:'Orbitron',monospace;font-size:16px;font-weight:700;color:var(--g);margin-top:7px;letter-spacing:3px}
+.lvs{font-size:13px;color:var(--tx2);margin-top:5px;margin-bottom:22px;max-width:260px}
+
+/* ── TOAST ── */
+#toast{position:fixed;top:max(14px,env(safe-area-inset-top,14px));left:50%;transform:translateX(-50%) translateY(-6px);background:var(--c2);border:1px solid var(--b);border-radius:7px;padding:9px 17px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--b);z-index:999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.4);pointer-events:none;opacity:0;transition:opacity .2s,transform .2s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── RESPONSIVE ── */
+@media(max-width:380px){
+  .btitle{font-size:19px}
+  .dring{width:96px;height:96px;font-size:34px}
+  .dname{font-size:15px}
+  .s6,.qlist,.cta-wrap,.rw,.sep{padding-left:12px;padding-right:12px}
+  .aipanel,.habits-panel,.card,.logitem,.sfc,.dzone{margin-left:12px;margin-right:12px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .gwrap{padding:16px 20px}
+  .gring{width:82px;height:82px;margin-bottom:10px}
+  .gsym{font-size:26px}
+  .btitle{font-size:18px}
+  .bsub{margin-bottom:12px}
+  .dhero{padding:12px 18px 8px}
+  .dring{width:78px;height:78px;font-size:26px}
+}
+
+/* ══════════════════════════════════════
+   STREAK SYSTEM
+══════════════════════════════════════ */
+.streak-card{margin:0 18px 12px;background:linear-gradient(135deg,rgba(255,107,0,.12),rgba(255,165,0,.07));border:1.5px solid rgba(255,165,0,.32);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.streak-flame{font-size:36px;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(255,130,0,.5));animation:flicker 1.8s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1) rotate(-2deg)}50%{transform:scale(1.08) rotate(2deg)}}
+.streak-info{flex:1}
+.streak-num{font-family:'Orbitron',monospace;font-size:28px;font-weight:900;color:#ffa500;line-height:1;margin-bottom:2px}
+.streak-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--tx2);letter-spacing:2px}
+.streak-best{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--tx3);letter-spacing:1px;margin-top:3px}
+.streak-dead{filter:grayscale(1);opacity:.5}
+
+/* ══════════════════════════════════════
+   MOOD / ENERGY CHECK-IN
+══════════════════════════════════════ */
+.checkin-card{margin:0 18px 12px;background:var(--c2);border:1.5px solid var(--bd);border-radius:12px;overflow:hidden}
+.checkin-hdr{padding:11px 14px;border-bottom:1px solid var(--bd);background:rgba(180,79,255,.05);display:flex;align-items:center;gap:9px}
+.checkin-title{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--pu)}
+.checkin-done-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--gr);letter-spacing:1px;margin-left:auto}
+.checkin-body{padding:13px 14px}
+.checkin-row{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}
+.checkin-lbl{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--tx2);letter-spacing:2px;margin-bottom:4px}
+.emoji-row{display:flex;gap:8px}
+.emoji-btn{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--bd);background:rgba(0,14,30,.5);font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;transition:border-color .15s,background .15s;-webkit-tap-highlight-color:transparent;flex-shrink:0}
+.emoji-btn.on{border-color:var(--pu);background:rgba(180,79,255,.15)}
+.checkin-note{font-size:12px;color:var(--tx3);text-align:center;margin-top:6px;font-family:'Share Tech Mono',monospace;letter-spacing:1px}
+
+/* ══════════════════════════════════════
+   WEEKLY SUMMARY
+══════════════════════════════════════ */
+.weekly-card{margin:0 18px 12px;background:linear-gradient(135deg,rgba(0,212,255,.07),rgba(180,79,255,.05));border:1.5px solid rgba(0,212,255,.28);border-radius:12px;overflow:hidden}
+.weekly-hdr{padding:11px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px}
+.weekly-title{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--b)}
+.weekly-wk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx3);letter-spacing:2px;margin-left:auto}
+.weekly-body{padding:13px 14px}
+.weekly-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.wstat{background:rgba(0,0,0,.2);border-radius:8px;padding:10px 7px;text-align:center}
+.wstat-num{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;color:var(--b);line-height:1;margin-bottom:3px}
+.wstat-lbl{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx3);letter-spacing:1px}
+.weekly-insight{font-size:13px;color:var(--tx2);line-height:1.65;padding-top:10px;border-top:1px solid var(--bd)}
+.weekly-bar-wrap{margin-bottom:12px}
+.weekly-bar-lbl{display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx3);letter-spacing:1px;margin-bottom:5px}
+.weekly-days{display:flex;gap:5px;align-items:flex-end;height:48px}
+.wday{flex:1;background:var(--bdim);border-radius:3px 3px 0 0;min-height:4px;transition:height .5s cubic-bezier(.4,0,.2,1);position:relative}
+.wday.today{background:var(--b);box-shadow:0 0 8px var(--bglo)}
+.wday.full{background:var(--gr)}
+.wday-lbl{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--tx3);text-align:center;margin-top:4px}
+.wdays-wrap{display:flex;gap:5px}
+.wday-col{flex:1;display:flex;flex-direction:column;align-items:center}
+
+/* ══════════════════════════════════════
+   AI TASKS (tasks generated by live AI)
+══════════════════════════════════════ */
+.ai-task-card{background:linear-gradient(135deg,rgba(0,212,255,.07),rgba(180,79,255,.04));border:1.5px solid rgba(0,212,255,.26);border-radius:12px;padding:13px;cursor:pointer;position:relative;overflow:hidden;touch-action:manipulation;margin-bottom:8px}
+.ai-task-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--b),var(--pu));pointer-events:none}
+.ai-task-card.done{opacity:.38}
+.ai-task-card.done::before{background:var(--gr)}
+.ai-task-tag{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--b);letter-spacing:2px;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.ai-task-dot{width:5px;height:5px;border-radius:50%;background:var(--b);animation:ap 2s infinite;flex-shrink:0}
+.generating-msg{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--b);text-align:center;padding:20px;letter-spacing:2px;animation:bk 1.5s infinite}
+
+</style>
+</head>
+<body>
+<div id="bgg"></div><div id="bgl"></div>
+<div id="toast"></div>
+
+<!-- LEVEL UP -->
+<div id="lvlov">
+  <div class="lvb" id="lv-n">2</div>
+  <div class="lvm">LEVEL UP</div>
+  <div class="lvs" id="lv-s">Keep pushing. You are growing.</div>
+  <button type="button" class="btn btn-gold" style="max-width:190px" onclick="closeLvl()">Continue</button>
+</div>
+
+<!-- STAT SHEET -->
+<div id="ssheet" onclick="closeSS(event)">
+  <div id="sbg"></div>
+  <div id="scard">
+    <div class="sc-pill"></div>
+    <div style="display:flex;align-items:center;gap:11px;margin-bottom:9px">
+      <div id="ss-ico" style="font-size:28px"></div>
+      <div style="flex:1"><div id="ss-name" style="font-family:'Orbitron',monospace;font-size:17px;font-weight:900"></div><div id="ss-sub" style="font-size:11px;color:var(--tx2)"></div></div>
+      <div id="ss-val" style="font-family:'Orbitron',monospace;font-size:28px;font-weight:900"></div>
+    </div>
+    <div style="height:7px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden;margin-bottom:13px">
+      <div id="ss-bar" style="height:100%;border-radius:4px;width:0%;transition:width 1s cubic-bezier(.4,0,.2,1) .06s"></div>
+    </div>
+    <div id="ss-desc" style="font-size:13px;color:var(--tx2);line-height:1.7;margin-bottom:9px"></div>
+    <div id="ss-why" style="font-size:12px;color:var(--tx3);line-height:1.65"></div>
+  </div>
+</div>
+
+<!-- ═══════ ONBOARDING ═══════ -->
+<div id="ob">
+
+<!-- S0: WELCOME -->
+<div class="obs on" id="ob-0">
+  <div class="gwrap">
+    <div class="gring"><div class="gsym">∞</div></div>
+    <div class="stag">System 1.0 · Initialization</div>
+    <h1 class="btitle">Know Yourself.<br><span>Change Everything.</span></h1>
+    <p class="bsub">Answer honestly. System 1.0 will build your complete profile and assign tasks only you can complete.</p>
+    <div class="ttext" id="ttext">[ DEEP PROFILE ASSESSMENT ]</div>
+    <button type="button" class="btn btn-blue" style="max-width:280px" onclick="obTo(1)">Begin Assessment</button>
+  </div>
+</div>
+
+<!-- S1: IDENTITY -->
+<div class="obs" id="ob-1">
+  <div class="obhdr"><div class="obphase">Step 1 of 9 — Identity</div><div class="obtitle">Who Are You?</div><div class="pbar-wrap"><div class="pbar" style="width:11%"></div></div></div>
+  <div class="obbody">
+    <div class="osep">Basic Info</div>
+    <div class="f"><label class="fl">Your Name</label><input class="inp" type="text" id="f-name" placeholder="Enter your name" autocomplete="name" autocapitalize="words" enterkeyhint="next"></div>
+    <div class="tcol">
+      <div class="f"><label class="fl">Age</label><input class="inp" type="number" id="f-age" placeholder="00" min="10" max="80" inputmode="numeric" pattern="[0-9]*"></div>
+      <div class="f"><label class="fl">Sex</label><select class="inp" id="f-sex"><option value="">Select</option><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select></div>
+    </div>
+    <div class="tcol">
+      <div class="f"><label class="fl">Height</label><div class="urow"><input type="number" id="f-h" placeholder="170" min="100" max="250" inputmode="numeric"><span class="utag">cm</span></div></div>
+      <div class="f"><label class="fl">Weight</label><div class="urow"><input type="number" id="f-w" placeholder="65" min="30" max="250" inputmode="numeric"><span class="utag">kg</span></div></div>
+    </div>
+    <div class="osep">Sleep</div>
+    <div class="f"><label class="fl">Average sleep per night</label>
+      <div class="sb"><div class="sv" id="sv-sl">7</div><input type="range" min="3" max="12" value="7" step="1" id="sl-sl" oninput="q('sv-sl',this.value)"><div class="se"><span>3h</span><span>12h</span></div></div>
+    </div>
+  </div>
+  <div class="obfoot"><button type="button" class="btn btn-blue" onclick="vS1()">Next →</button></div>
+</div>
+
+<!-- S2: LIFE SITUATION -->
+<div class="obs" id="ob-2">
+  <div class="obhdr"><div class="obphase">Step 2 of 9 — Your Situation</div><div class="obtitle">Life Context</div><div class="pbar-wrap"><div class="pbar" style="width:22%"></div></div></div>
+  <div class="obbody">
+    <div class="osep">What describes you best?</div>
+    <div class="f"><div class="cl" id="rg-pro">
+      <div class="ch" onclick="sR('pro','student',this)"><span class="ch-ico">🎓</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Student — school, college or university</span></div>
+      <div class="ch" onclick="sR('pro','working',this)"><span class="ch-ico">💼</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Working professional — employed or freelance</span></div>
+      <div class="ch" onclick="sR('pro','business',this)"><span class="ch-ico">🏢</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Business owner / entrepreneur</span></div>
+      <div class="ch" onclick="sR('pro','unemployed',this)"><span class="ch-ico">🔍</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Unemployed / between jobs</span></div>
+    </div></div>
+    <div class="osep">Where do you live?</div>
+    <div class="f"><div class="cl" id="rg-liv">
+      <div class="ch" onclick="sR('liv','home',this)"><span class="ch-ico">🏠</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Own home or family home — full access</span></div>
+      <div class="ch" onclick="sR('liv','hostel',this)"><span class="ch-ico">🏨</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Hostel or dorm — shared living</span></div>
+      <div class="ch" onclick="sR('liv','pg',this)"><span class="ch-ico">🛏</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">PG or rented room — limited access</span></div>
+      <div class="ch" onclick="sR('liv','flat',this)"><span class="ch-ico">🏙</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Own flat or shared apartment</span></div>
+    </div></div>
+    <div class="osep">What do you have access to? (select all)</div>
+    <div class="f"><div class="cl2" id="cg-acc">
+      <div class="ch multi" onclick="tM(this,'gym')"><span class="ch-ico">🏋</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Gym</span></div>
+      <div class="ch multi" onclick="tM(this,'kitchen')"><span class="ch-ico">🍳</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Kitchen</span></div>
+      <div class="ch multi" onclick="tM(this,'outdoor')"><span class="ch-ico">🌳</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Outdoor / Park</span></div>
+      <div class="ch multi" onclick="tM(this,'equip')"><span class="ch-ico">⚙</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Home equipment</span></div>
+      <div class="ch multi" onclick="tM(this,'laptop')"><span class="ch-ico">💻</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Laptop / PC</span></div>
+      <div class="ch multi" onclick="tM(this,'books')"><span class="ch-ico">📚</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Books / Library</span></div>
+    </div></div>
+    <div class="osep">How many hours do you work or study daily?</div>
+    <div class="f"><div class="cl2" id="rg-workh">
+      <div class="ch" onclick="sR('workh','under4',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Under 4 hours</span></div>
+      <div class="ch" onclick="sR('workh','4to6',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">4 – 6 hours</span></div>
+      <div class="ch" onclick="sR('workh','6to8',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">6 – 8 hours</span></div>
+      <div class="ch" onclick="sR('workh','over8',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Over 8 hours</span></div>
+    </div></div>
+  </div>
+  <div class="obfoot"><button type="button" class="btn btn-blue" onclick="vS2()">Next →</button></div>
+</div>
+
+<!-- S3: FITNESS -->
+<div class="obs" id="ob-3">
+  <div class="obhdr"><div class="obphase">Step 3 of 9 — Body & Time</div><div class="obtitle">Fitness & Schedule</div><div class="pbar-wrap"><div class="pbar" style="width:33%"></div></div></div>
+  <div class="obbody">
+    <div class="osep">Current fitness level</div>
+    <div class="f"><div class="cl" id="rg-fit">
+      <div class="ch" onclick="sR('fit','none',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">No exercise — completely sedentary</span></div>
+      <div class="ch" onclick="sR('fit','light',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Light — occasional walks, 1–2 times/week</span></div>
+      <div class="ch" onclick="sR('fit','moderate',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Moderate — regular exercise 3–4 times/week</span></div>
+      <div class="ch" onclick="sR('fit','active',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Active — intense training 5+ times/week</span></div>
+    </div></div>
+    <div class="osep">Workout preference</div>
+    <div class="f"><div class="cl" id="rg-wk">
+      <div class="ch" onclick="sR('wk','gym',this)"><span class="ch-ico">🏋</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Gym — I prefer equipment</span></div>
+      <div class="ch" onclick="sR('wk','home',this)"><span class="ch-ico">🏠</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Home — bodyweight and minimal gear</span></div>
+      <div class="ch" onclick="sR('wk','outdoor',this)"><span class="ch-ico">🏃</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Outdoor — running, park workouts</span></div>
+      <div class="ch" onclick="sR('wk','any',this)"><span class="ch-ico">◇</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Anywhere — I adapt to what is available</span></div>
+      <div class="ch" onclick="sR('wk','none',this)"><span class="ch-ico">✗</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Not interested in working out right now</span></div>
+    </div></div>
+    <div class="osep">Physical benchmarks</div>
+    <div class="f"><label class="fl">Max push-ups in one go</label>
+      <div class="sb"><div class="sv" id="sv-pu">0</div><input type="range" min="0" max="100" value="0" step="1" id="sl-pu" oninput="q('sv-pu',this.value)"><div class="se"><span>0</span><span>100+</span></div></div>
+    </div>
+    <div class="f"><label class="fl">Can run without stopping (km)</label>
+      <div class="sb"><div class="sv" id="sv-ru">0</div><input type="range" min="0" max="20" value="0" step="1" id="sl-ru" oninput="q('sv-ru',this.value)"><div class="se"><span>0 km</span><span>20+ km</span></div></div>
+    </div>
+    <div class="osep">Daily schedule</div>
+    <div class="f"><label class="fl">When do you wake up?</label>
+      <div class="cl2" id="rg-wku">
+        <div class="ch" onclick="sR('wku','early',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Before 6 AM</span></div>
+        <div class="ch" onclick="sR('wku','morning',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">6 – 8 AM</span></div>
+        <div class="ch" onclick="sR('wku','late',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">8 – 10 AM</span></div>
+        <div class="ch" onclick="sR('wku','vlate',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">After 10 AM</span></div>
+      </div>
+    </div>
+    <div class="f"><label class="fl">Free hours per day you can use for yourself</label>
+      <div class="sb"><div class="sv" id="sv-fh">2</div><input type="range" min="0" max="8" value="2" step="1" id="sl-fh" oninput="q('sv-fh',this.value)"><div class="se"><span>0h</span><span>8h+</span></div></div>
+    </div>
+    <div class="f"><label class="fl">Preferred time to work on yourself</label>
+      <div class="cl" id="rg-pt">
+        <div class="ch" onclick="sR('pt','morning',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Morning — get it done first thing</span></div>
+        <div class="ch" onclick="sR('pt','afternoon',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Afternoon — midday energy window</span></div>
+        <div class="ch" onclick="sR('pt','evening',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Evening — after work or study</span></div>
+        <div class="ch" onclick="sR('pt','night',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Night — late-night focus sessions</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="obfoot"><button type="button" class="btn btn-blue" onclick="vS3()">Next →</button></div>
+</div>
+
+<!-- S4: DIET + HEALTH -->
+<div class="obs" id="ob-4">
+  <div class="obhdr"><div class="obphase">Step 4 of 9 — Health</div><div class="obtitle">Diet & Wellbeing</div><div class="pbar-wrap"><div class="pbar" style="width:44%"></div></div></div>
+  <div class="obbody">
+    <div class="osep">Diet quality</div>
+    <div class="f"><div class="cl" id="rg-diet">
+      <div class="ch" onclick="sR('diet','poor',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Poor — mostly processed or junk food</span></div>
+      <div class="ch" onclick="sR('diet','average',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Average — a mix of healthy and unhealthy</span></div>
+      <div class="ch" onclick="sR('diet','good',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Good — mostly whole foods and home cooking</span></div>
+      <div class="ch" onclick="sR('diet','excellent',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Excellent — very structured and intentional</span></div>
+    </div></div>
+    <div class="osep">Current body goal</div>
+    <div class="f"><div class="cl" id="rg-body">
+      <div class="ch" onclick="sR('body','lose',this)"><span class="ch-ico">⬇</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Lose weight / reduce body fat</span></div>
+      <div class="ch" onclick="sR('body','gain',this)"><span class="ch-ico">⬆</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Gain muscle / put on weight</span></div>
+      <div class="ch" onclick="sR('body','maintain',this)"><span class="ch-ico">◈</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Maintain and improve fitness</span></div>
+      <div class="ch" onclick="sR('body','none',this)"><span class="ch-ico">◇</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">No specific body goal</span></div>
+    </div></div>
+    <div class="osep">Stress and screen time</div>
+    <div class="f"><label class="fl">Daily stress (1 = calm, 10 = overwhelmed)</label>
+      <div class="sb"><div class="sv" id="sv-st">5</div><input type="range" min="1" max="10" value="5" step="1" id="sl-st" oninput="q('sv-st',this.value)"><div class="se"><span>Calm</span><span>Overwhelmed</span></div></div>
+    </div>
+    <div class="f"><label class="fl">Daily screen time (hours)</label>
+      <div class="sb"><div class="sv" id="sv-sc">4</div><input type="range" min="0" max="16" value="4" step="1" id="sl-sc" oninput="q('sv-sc',this.value)"><div class="se"><span>0h</span><span>16h+</span></div></div>
+    </div>
+    <div class="osep">Health flags (select all that apply)</div>
+    <div class="f"><div class="cl" id="cg-hf">
+      <div class="ch multi" onclick="tM(this,'injury')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Physical injury or chronic pain</span></div>
+      <div class="ch multi" onclick="tM(this,'anxiety')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Anxiety or high stress regularly</span></div>
+      <div class="ch multi" onclick="tM(this,'sleepbad')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Consistently poor sleep quality</span></div>
+      <div class="ch multi" onclick="tM(this,'lowenergy')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Low energy for most of the day</span></div>
+      <div class="ch multi" onclick="tM(this,'none')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">None of the above</span></div>
+    </div></div>
+  </div>
+  <div class="obfoot"><button type="button" class="btn btn-blue" onclick="obTo(5)">Next →</button></div>
+</div>
+
+<!-- S5: HOBBIES -->
+<div class="obs" id="ob-5">
+  <div class="obhdr"><div class="obphase">Step 5 of 9 — Interests</div><div class="obtitle">Hobbies & Passions</div><div class="pbar-wrap"><div class="pbar" style="width:55%"></div></div></div>
+  <div class="obbody">
+    <div class="osep">What do you currently enjoy? (select all)</div>
+    <div class="f"><div class="cl2" id="cg-hob">
+      <div class="ch multi" onclick="tM(this,'reading')"><span class="ch-ico">📖</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Reading</span></div>
+      <div class="ch multi" onclick="tM(this,'gaming')"><span class="ch-ico">🎮</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Gaming</span></div>
+      <div class="ch multi" onclick="tM(this,'music')"><span class="ch-ico">🎵</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Music</span></div>
+      <div class="ch multi" onclick="tM(this,'art')"><span class="ch-ico">🎨</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Art / Drawing</span></div>
+      <div class="ch multi" onclick="tM(this,'coding')"><span class="ch-ico">💻</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Coding / Tech</span></div>
+      <div class="ch multi" onclick="tM(this,'sport')"><span class="ch-ico">⚽</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Sports</span></div>
+      <div class="ch multi" onclick="tM(this,'cooking')"><span class="ch-ico">🍳</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Cooking</span></div>
+      <div class="ch multi" onclick="tM(this,'writing')"><span class="ch-ico">✍</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Writing</span></div>
+      <div class="ch multi" onclick="tM(this,'fitness')"><span class="ch-ico">💪</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Fitness</span></div>
+      <div class="ch multi" onclick="tM(this,'business')"><span class="ch-ico">📈</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Business / Investing</span></div>
+    </div></div>
+    <div class="osep">What do you want to start doing? (select all)</div>
+    <div class="f"><div class="cl2" id="cg-want">
+      <div class="ch multi" onclick="tM(this,'meditate')"><span class="ch-ico">🧘</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Meditation</span></div>
+      <div class="ch multi" onclick="tM(this,'journal')"><span class="ch-ico">📓</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Journaling</span></div>
+      <div class="ch multi" onclick="tM(this,'newskill')"><span class="ch-ico">🧠</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Learn new skill</span></div>
+      <div class="ch multi" onclick="tM(this,'coldsho')"><span class="ch-ico">🚿</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Cold showers</span></div>
+      <div class="ch multi" onclick="tM(this,'earlyris')"><span class="ch-ico">🌅</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Wake up early</span></div>
+      <div class="ch multi" onclick="tM(this,'cleandiet')"><span class="ch-ico">🥗</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Clean eating</span></div>
+      <div class="ch multi" onclick="tM(this,'deepwork')"><span class="ch-ico">🎯</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Deep work blocks</span></div>
+      <div class="ch multi" onclick="tM(this,'content')"><span class="ch-ico">📱</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Create content</span></div>
+    </div></div>
+    <div class="osep">Existing skills (select all that apply)</div>
+    <div class="f"><div class="cl2" id="cg-sk">
+      <div class="ch multi" onclick="tM(this,'coding_sk')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Coding / Dev</span></div>
+      <div class="ch multi" onclick="tM(this,'design_sk')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Design</span></div>
+      <div class="ch multi" onclick="tM(this,'writing_sk')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Writing</span></div>
+      <div class="ch multi" onclick="tM(this,'math_sk')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Math / Science</span></div>
+      <div class="ch multi" onclick="tM(this,'biz_sk')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Business</span></div>
+      <div class="ch multi" onclick="tM(this,'comm_sk')"><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Communication</span></div>
+    </div></div>
+  </div>
+  <div class="obfoot"><button type="button" class="btn btn-blue" onclick="obTo(6)">Next →</button></div>
+</div>
+
+<!-- S6: PSYCHOLOGY -->
+<div class="obs" id="ob-6">
+  <div class="obhdr"><div class="obphase">Step 6 of 9 — Mind & Psychology</div><div class="obtitle">How You Think</div><div class="pbar-wrap"><div class="pbar" style="width:66%"></div></div></div>
+  <div class="obbody">
+    <div class="osep">Your biggest mental challenge right now</div>
+    <div class="f"><div class="cl" id="rg-chl">
+      <div class="ch" onclick="sR('chl','procrastin',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Procrastination — I know what to do but delay it</span></div>
+      <div class="ch" onclick="sR('chl','inconsistent',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Inconsistency — I start strong then fade out</span></div>
+      <div class="ch" onclick="sR('chl','nomotiv',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">No motivation — hard to get started at all</span></div>
+      <div class="ch" onclick="sR('chl','distract',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Distraction — I lose focus constantly</span></div>
+      <div class="ch" onclick="sR('chl','doubt',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Self-doubt — I question whether I can do it</span></div>
+      <div class="ch" onclick="sR('chl','overwhelm',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Overwhelm — too much to do, no idea where to start</span></div>
+    </div></div>
+    <div class="osep">When things get hard, you tend to…</div>
+    <div class="f"><div class="cl" id="rg-resp">
+      <div class="ch" onclick="sR('resp','push',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Push through it regardless</span></div>
+      <div class="ch" onclick="sR('resp','pause',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Pause, reflect, then continue</span></div>
+      <div class="ch" onclick="sR('resp','avoid',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Avoid it and come back later</span></div>
+      <div class="ch" onclick="sR('resp','quit',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Usually give up and move on</span></div>
+    </div></div>
+    <div class="osep">How do you feel about your current life?</div>
+    <div class="f"><div class="cl" id="rg-sat">
+      <div class="ch" onclick="sR('sat','great',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Pretty good — just want to optimize</span></div>
+      <div class="ch" onclick="sR('sat','ok',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">It is okay — some things need work</span></div>
+      <div class="ch" onclick="sR('sat','bad',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Not happy — need real change</span></div>
+      <div class="ch" onclick="sR('sat','lost',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Completely lost — no direction at all</span></div>
+    </div></div>
+    <div class="osep">How do you handle social situations?</div>
+    <div class="f"><div class="cl" id="rg-soc">
+      <div class="ch" onclick="sR('soc','extro',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Extrovert — energized by people, love being social</span></div>
+      <div class="ch" onclick="sR('soc','intro',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Introvert — prefer solitude, drained by crowds</span></div>
+      <div class="ch" onclick="sR('soc','ambi',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Ambivert — depends on the situation</span></div>
+    </div></div>
+    <div class="osep">Your self-discipline honestly is…</div>
+    <div class="f"><div class="cl" id="rg-dis">
+      <div class="ch" onclick="sR('dis','low',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Low — I rarely follow through on plans</span></div>
+      <div class="ch" onclick="sR('dis','medium',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Medium — I follow through sometimes</span></div>
+      <div class="ch" onclick="sR('dis','high',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">High — I mostly do what I plan</span></div>
+      <div class="ch" onclick="sR('dis','vhigh',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Very high — almost always consistent</span></div>
+    </div></div>
+    <div class="osep">Current motivation level</div>
+    <div class="f">
+      <div class="sb"><div class="sv" id="sv-mo">6</div><input type="range" min="1" max="10" value="6" step="1" id="sl-mo" oninput="q('sv-mo',this.value)"><div class="se"><span>No drive</span><span>Unstoppable</span></div></div>
+    </div>
+  </div>
+  <div class="obfoot"><button type="button" class="btn btn-blue" onclick="vS6()">Next →</button></div>
+</div>
+
+<!-- S7: GOALS -->
+<div class="obs" id="ob-7">
+  <div class="obhdr"><div class="obphase">Step 7 of 9 — Your Vision</div><div class="obtitle">Goals & Priorities</div><div class="pbar-wrap"><div class="pbar" style="width:77%"></div></div></div>
+  <div class="obbody">
+    <div class="osep">Primary life goal area</div>
+    <div class="f"><div class="cl" id="rg-goal">
+      <div class="ch" onclick="sR('goal','fitness',this)"><span class="ch-ico">💪</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Physical — get stronger, fitter, healthier</span></div>
+      <div class="ch" onclick="sR('goal','loseweight',this)"><span class="ch-ico">⬇</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Weight loss — reduce body fat and get leaner</span></div>
+      <div class="ch" onclick="sR('goal','gainmuscle',this)"><span class="ch-ico">⬆</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Muscle gain — build size and strength</span></div>
+      <div class="ch" onclick="sR('goal','intelligence',this)"><span class="ch-ico">🧠</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Mental — become smarter and more skilled</span></div>
+      <div class="ch" onclick="sR('goal','career',this)"><span class="ch-ico">📈</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Career / Business — grow professionally</span></div>
+      <div class="ch" onclick="sR('goal','discipline',this)"><span class="ch-ico">🎯</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Discipline — build unbreakable daily habits</span></div>
+      <div class="ch" onclick="sR('goal','overall',this)"><span class="ch-ico">∞</span><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Balanced — improve everything together</span></div>
+    </div></div>
+    <div class="osep">What matters most to you right now? (pick up to 3)</div>
+    <div class="f"><div class="cl2" id="cg-prio">
+      <div class="ch multi" onclick="tM(this,'health')"><span class="ch-ico">❤</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Health</span></div>
+      <div class="ch multi" onclick="tM(this,'money')"><span class="ch-ico">💰</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Money / Income</span></div>
+      <div class="ch multi" onclick="tM(this,'skills')"><span class="ch-ico">🧠</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Skills / Knowledge</span></div>
+      <div class="ch multi" onclick="tM(this,'relationships')"><span class="ch-ico">👥</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Relationships</span></div>
+      <div class="ch multi" onclick="tM(this,'happiness')"><span class="ch-ico">😊</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Happiness / Peace</span></div>
+      <div class="ch multi" onclick="tM(this,'freedom')"><span class="ch-ico">🕊</span><div class="chi"><div class="chck">✓</div></div><span class="ch-lbl">Freedom / Independence</span></div>
+    </div></div>
+    <div class="osep">How long are you willing to commit?</div>
+    <div class="f"><div class="cl" id="rg-commit">
+      <div class="ch" onclick="sR('commit','month',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">1 month — see if this works</span></div>
+      <div class="ch" onclick="sR('commit','quarter',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">3 months — a serious trial</span></div>
+      <div class="ch" onclick="sR('commit','year',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">1 year — I am ready to change</span></div>
+      <div class="ch" onclick="sR('commit','forever',this)"><div class="chi"><div class="chd"></div></div><span class="ch-lbl">Permanently — this is a lifestyle now</span></div>
+    </div></div>
+  </div>
+  <div class="obfoot"><button type="button" class="btn btn-blue" onclick="vS7()">Next →</button></div>
+</div>
+
+<!-- S8: IQ INTRO -->
+<div class="obs" id="ob-iq-intro">
+  <div class="gwrap">
+    <div class="gring" style="border-color:var(--g);box-shadow:0 0 36px var(--gglo),inset 0 0 22px var(--gdim)">
+      <div class="gsym" style="color:var(--g);text-shadow:0 0 14px var(--g)">IQ</div>
+    </div>
+    <div class="stag" style="color:var(--g)">Step 8 of 9 — Cognitive</div>
+    <h1 class="btitle">Intelligence <span style="color:var(--g)">Test</span></h1>
+    <p class="bsub">10 questions. Logic, patterns, reasoning. This sets your Intelligence attribute. Take your time.</p>
+    <div style="background:var(--gdim);border:1px solid rgba(255,215,0,.14);border-radius:10px;padding:12px 15px;text-align:left;width:100%;max-width:290px;margin-bottom:22px">
+      <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--g);letter-spacing:3px;margin-bottom:6px">RULES</div>
+      <div style="font-size:13px;color:var(--tx2);line-height:1.8">· 10 questions total<br>· Select answer → tap Next<br>· Logic, sequences, verbal<br>· Score sets your INT stat directly</div>
+    </div>
+    <button type="button" class="btn btn-gold" style="max-width:250px" onclick="startIQ()">Start Test</button>
+  </div>
+</div>
+
+<!-- S9: IQ TEST -->
+<div class="obs" id="ob-iq">
+  <div class="iqhdr">
+    <div class="iqcnt" id="iq-count">Question 1 / 10</div>
+    <div class="iqtt"><div class="iqtf" id="iq-timer" style="width:100%;transition:width 30s linear"></div></div>
+    <div class="iqq" id="iq-q">Loading...</div>
+  </div>
+  <div class="iqs" id="iq-opts"></div>
+  <div class="obfoot"><button type="button" class="btn btn-blue" id="iq-next" onclick="nextIQ()" style="display:none">Next →</button></div>
+</div>
+
+<!-- ANALYZING -->
+<div class="obs" id="ob-analyzing">
+  <div class="awrap">
+    <div class="sring"></div>
+    <div class="stag" style="margin-bottom:7px">System 1.0 · Processing</div>
+    <h2 style="font-family:'Orbitron',monospace;font-size:17px;font-weight:700;margin-bottom:8px">Building Your Profile</h2>
+    <div class="blink" id="a-msg" style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--b);letter-spacing:2px;margin-bottom:18px">INITIALIZING...</div>
+    <div style="width:74%;max-width:255px">
+      <div class="pbar-wrap" style="margin-bottom:7px"><div class="pbar" id="a-prog" style="width:0%"></div></div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--tx3);text-align:center" id="a-pct">0%</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /ob -->
+
+<!-- ═══════ MAIN APP ═══════ -->
+<div id="app" style="display:none">
+  <div id="view">
+
+    <!-- HOME -->
+    <div class="page active" id="pg-home">
+      <div class="dhero">
+        <div class="dring" id="d-ring">1</div>
+        <div class="dname" id="d-name">—</div>
+        <div class="dclass" id="d-class">—</div>
+        <div class="lvbadge" id="d-lv">LEVEL 1</div>
+      </div>
+      <div class="xpc">
+        <div class="xpr"><span class="xl">Experience</span><span class="xn" id="d-xpn">0 / 100 XP</span></div>
+        <div class="xtr"><div class="xfl" id="d-xpf" style="width:0%"></div></div>
+      </div>
+      <div class="s6" id="d-stats"></div>
+      <div class="rw"><canvas id="radar"></canvas></div>
+      <!-- STREAK -->
+      <div class="streak-card" id="streak-card">
+        <div class="streak-flame" id="streak-flame">🔥</div>
+        <div class="streak-info">
+          <div class="streak-num" id="streak-num">0</div>
+          <div class="streak-lbl">DAY STREAK</div>
+          <div class="streak-best" id="streak-best">Best: 0 days</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'Orbitron',monospace;font-size:10px;color:var(--tx3);letter-spacing:1px" id="streak-days-lbl">Keep going!</div>
+        </div>
+      </div>
+
+      <!-- MOOD CHECK-IN -->
+      <div class="checkin-card" id="checkin-card">
+        <div class="checkin-hdr">
+          <div style="font-size:14px">🧠</div>
+          <div class="checkin-title">Daily Check-in</div>
+          <div class="checkin-done-lbl" id="checkin-done-lbl" style="display:none">✓ Done</div>
+        </div>
+        <div class="checkin-body" id="checkin-body">
+          <div class="checkin-row">
+            <div class="checkin-lbl">How is your mood today?</div>
+            <div class="emoji-row" id="mood-row">
+              <button type="button" class="emoji-btn" onclick="setMood(1,this)" title="Terrible">😞</button>
+              <button type="button" class="emoji-btn" onclick="setMood(2,this)" title="Bad">😕</button>
+              <button type="button" class="emoji-btn" onclick="setMood(3,this)" title="Okay">😐</button>
+              <button type="button" class="emoji-btn" onclick="setMood(4,this)" title="Good">😊</button>
+              <button type="button" class="emoji-btn" onclick="setMood(5,this)" title="Great">😄</button>
+            </div>
+          </div>
+          <div class="checkin-row" style="margin-bottom:0">
+            <div class="checkin-lbl">Energy level?</div>
+            <div class="emoji-row" id="energy-row">
+              <button type="button" class="emoji-btn" onclick="setEnergy(1,this)" title="Drained">🪫</button>
+              <button type="button" class="emoji-btn" onclick="setEnergy(2,this)" title="Low">😴</button>
+              <button type="button" class="emoji-btn" onclick="setEnergy(3,this)" title="Medium">⚡</button>
+              <button type="button" class="emoji-btn" onclick="setEnergy(4,this)" title="High">🔋</button>
+              <button type="button" class="emoji-btn" onclick="setEnergy(5,this)" title="Peak">🚀</button>
+            </div>
+          </div>
+          <div class="checkin-note" id="checkin-note" style="display:none"></div>
+        </div>
+      </div>
+
+      <!-- WEEKLY SUMMARY (Sundays + on demand) -->
+      <div id="weekly-summary-wrap"></div>
+
+      <div class="sep">Today's Tasks</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 18px 9px">
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--tx3);letter-spacing:2px" id="d-daylbl">DAY 1</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--g)" id="d-xpt">0 / 0 XP</div>
+      </div>
+      <!-- Regular tasks -->
+      <div class="qlist" id="d-quests"></div>
+      <!-- Timer shown after regular tasks done (moves above bonus when bonus unlocked) -->
+      <div class="cta-wrap" id="d-cta-wrap">
+        <div class="timer-block" id="d-timer-block">
+          <div class="timer-label">Next tasks unlock in</div>
+          <div class="timer-digits">
+            <div class="timer-unit"><div class="timer-num" id="d-th">00</div><div class="timer-uname">HRS</div></div>
+            <div class="timer-sep">:</div>
+            <div class="timer-unit"><div class="timer-num" id="d-tm">00</div><div class="timer-uname">MIN</div></div>
+            <div class="timer-sep">:</div>
+            <div class="timer-unit"><div class="timer-num" id="d-ts">00</div><div class="timer-uname">SEC</div></div>
+          </div>
+          <div class="timer-done-msg" id="d-timer-done-msg"></div>
+          <button type="button" class="unlock-bonus-btn" id="unlock-bonus-btn" onclick="unlockBonusTap()">🔥 Unlock Bonus Tasks</button>
+        </div>
+        <!-- Bonus tasks list (hidden until tap 5) -->
+        <div id="d-bonus-list"></div>
+        <div class="cta-msg" id="cta-msg"></div>
+        <button type="button" class="btn btn-green" id="cta-btn" onclick="ctaTap()">✓ Complete All Tasks</button>
+      </div>
+      <div class="sep">System 1.0</div>
+      <div class="aipanel">
+        <div class="aihdr"><div class="aidot"></div><div class="ainame">System</div><div class="aiver">v1.0</div></div>
+        <div class="aibody" id="ai-body">Select a mode to activate System 1.0.</div>
+        <div class="aiacts">
+          <button type="button" class="btn btn-ghost btn-sm" onclick="aiRun('analyze')">◈ Analyze Me</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="aiRun('plan')">◇ 7-Day Plan</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="aiRun('motivate')">◉ Motivate</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="aiRun('habits')">♥ Habits</button>
+        </div>
+      </div>
+      <div class="sep">Daily Habits & Tips</div>
+      <div class="habits-panel" id="habits-panel">
+        <div class="habits-hdr"><div class="habits-icon">⬡</div><div class="habits-title" id="habits-title">Loading...</div></div>
+        <div class="habits-body" id="habits-body"></div>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="page" id="pg-tasks">
+      <div class="ph"><div class="ph-tag">Daily Missions</div><div class="ph-title">Task Board</div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 18px 7px">
+        <div style="font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--b)" id="t-daylbl">Day 1</div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--g)" id="t-xpt">0 / 0 XP</div>
+      </div>
+      <div class="qlist" id="t-quests"></div>
+      <div class="cta-wrap" style="padding-left:18px;padding-right:18px">
+        <div class="timer-block" id="t-timer-block">
+          <div class="timer-label">Next tasks unlock in</div>
+          <div class="timer-digits">
+            <div class="timer-unit"><div class="timer-num" id="t-th">00</div><div class="timer-uname">HRS</div></div>
+            <div class="timer-sep">:</div>
+            <div class="timer-unit"><div class="timer-num" id="t-tm">00</div><div class="timer-uname">MIN</div></div>
+            <div class="timer-sep">:</div>
+            <div class="timer-unit"><div class="timer-num" id="t-ts">00</div><div class="timer-uname">SEC</div></div>
+          </div>
+          <div class="timer-done-msg" id="t-timer-done-msg"></div>
+        </div>
+        <button type="button" class="btn btn-green" id="t-cta-btn" onclick="ctaTap()">✓ Complete All Tasks</button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="page" id="pg-stats">
+      <div class="ph"><div class="ph-tag">Attributes</div><div class="ph-title">Your Stats</div></div>
+      <div class="sep" style="margin-top:14px">Tap any stat for details</div>
+      <div id="stats-list"></div>
+      <div class="sep">Radar</div>
+      <div class="rw"><canvas id="radar2"></canvas></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page" id="pg-history">
+      <div class="ph"><div class="ph-tag">Progress Log</div><div class="ph-title">History</div></div>
+      <div style="padding:12px 18px 4px">
+        <div class="xpc" style="margin:0">
+          <div class="xpr"><span class="xl">Total XP Earned</span><span class="xn" id="h-txp">0 XP</span></div>
+          <div class="xtr"><div class="xfl" id="h-xpf" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="sep">Log</div>
+      <div id="h-list"></div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="page" id="pg-profile">
+      <div class="ph"><div class="ph-tag">Your Record</div><div class="ph-title">Profile</div></div>
+      <div class="phero">
+        <div class="avring" id="p-av">?</div>
+        <div class="pname" id="p-nm">—</div>
+        <div class="psub" id="p-cl">—</div>
+        <div class="lvbadge" id="p-lv">LEVEL 1</div>
+      </div>
+      <div class="sep">Details</div>
+      <div class="card" id="p-info"></div>
+      <div class="sep">Your Context</div>
+      <div class="card" id="p-ctx"></div>
+      <div class="sep">Books & Resources</div>
+      <div class="card" id="p-books"></div>
+      <div class="sep">AI Integration</div>
+      <div class="api-section">
+        <div class="api-hdr">
+          <div class="api-hdr-dot"></div>
+          <div class="api-hdr-title">AI API Key</div>
+          <div class="api-hdr-badge">OPTIONAL</div>
+        </div>
+        <div class="api-body">
+          <div class="api-desc">Connect a free AI API for real-time analysis. Without a key, the offline System 1.0 AI still works perfectly. With a key, responses are far more detailed and personalised.</div>
+          <div class="api-desc" style="color:var(--b);margin-bottom:10px">Select your AI provider:</div>
+          <div class="api-model-row" id="api-model-row">
+            <button type="button" class="api-model-btn on" onclick="selectModel('gemini',this)">Gemini</button>
+            <button type="button" class="api-model-btn" onclick="selectModel('groq',this)">Groq</button>
+            <button type="button" class="api-model-btn" onclick="selectModel('openrouter',this)">OpenRouter</button>
+            <button type="button" class="api-model-btn" onclick="selectModel('mistral',this)">Mistral</button>
+          </div>
+          <div style="margin-top:12px;margin-bottom:6px">
+            <div id="api-instructions" style="font-size:11px;color:var(--tx2);line-height:1.7;margin-bottom:10px"></div>
+          </div>
+          <div class="api-row">
+            <input class="api-inp" type="password" id="api-key-input" placeholder="Paste your API key here..." autocomplete="off" autocorrect="off" spellcheck="false">
+            <button type="button" class="api-save-btn" onclick="saveApiKey()">SAVE</button>
+          </div>
+          <div class="api-status" id="api-status"></div>
+          <div style="margin-top:9px;display:flex;justify-content:space-between;align-items:center">
+            <a class="api-link" id="api-link" href="#" target="_blank">→ Get free API key</a>
+            <button type="button" onclick="clearApiKey()" style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--r);background:none;border:none;cursor:pointer;letter-spacing:1px;touch-action:manipulation">CLEAR KEY</button>
+          </div>
+        </div>
+      </div>
+      <div class="sep">Danger</div>
+      <div class="dzone"><div class="dztitle">⚠ DANGER ZONE</div><button type="button" class="btn btn-red btn-sm" onclick="confirmReset()">Reset All Data</button></div>
+    </div>
+
+  </div>
+  <nav id="bnav"><div id="bni">
+    <button type="button" class="nb on" onclick="showPg('home',this)"><span class="nb-ink"></span><span class="ni">◈</span>Home</button>
+    <button type="button" class="nb" onclick="showPg('tasks',this)"><span class="nb-ink"></span><span class="ni">⚔</span>Tasks</button>
+    <button type="button" class="nb" onclick="showPg('stats',this)"><span class="nb-ink"></span><span class="ni">◇</span>Stats</button>
+    <button type="button" class="nb" onclick="showPg('history',this)"><span class="nb-ink"></span><span class="ni">◎</span>History</button>
+    <button type="button" class="nb" onclick="showPg('profile',this)"><span class="nb-ink"></span><span class="ni">◉</span>Profile</button>
+  </div></nav>
+</div>
+
+<script>
+/* ═══════ STORAGE ═══════ */
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
+let S={};
+const sv=()=>LS.set('ls_v5',S);
+const ld=()=>{S=LS.get('ls_v5')||{}};
+const q=(id,v)=>document.getElementById(id).textContent=v;
+
+/* ═══════ STAT META ═══════ */
+const SM={
+  STR:{ico:'⚔',full:'Strength',sub:'Physical power & muscle endurance',col:'#ff6b6b',
+    desc:'How strong and physically capable your body is — push-ups, lifting, sustained physical effort.',
+    why:'Low STR means your body fatigues quickly. Building it makes everything physical easier and improves metabolism, posture, and injury resilience.'},
+  INT:{ico:'◈',full:'Intelligence',sub:'Mental sharpness & knowledge capacity',col:'#74b9ff',
+    desc:'How well you think, learn and retain information. Scored from your IQ test plus existing skills and learning habits.',
+    why:'High INT compounds — every book, skill, and problem solved makes the next one easier. It directly drives career advancement and problem-solving speed.'},
+  AGI:{ico:'◇',full:'Agility',sub:'Speed, mobility & stamina',col:'#55efc4',
+    desc:'How well your body moves — stamina, flexibility, endurance, coordination, and recovery speed.',
+    why:'AGI is the first stat to decay when you stop moving. Low AGI affects energy levels, cardiovascular health, and daily capacity.'},
+  VIT:{ico:'♥',full:'Vitality',sub:'Health, recovery & body foundation',col:'#fd79a8',
+    desc:'Your body\'s foundational health — sleep quality, nutrition, hydration, and daily recovery rate.',
+    why:'VIT multiplies everything else. Poor sleep destroys INT and WIL. Bad diet kills STR gains. High VIT means you show up at full capacity every single day.'},
+  WIL:{ico:'◉',full:'Willpower',sub:'Discipline, focus & mental resilience',col:'#a29bfe',
+    desc:'Your ability to do what you committed to, especially when you do not feel like it.',
+    why:'WIL is the bridge between knowing and doing. It is not a personality trait — it is a trainable skill built by practicing resistance to comfort and distraction.'},
+  PER:{ico:'◎',full:'Perception',sub:'Self-awareness & strategic thinking',col:'#ffeaa7',
+    desc:'How clearly you see yourself, recognize patterns in your own behavior, and read your environment.',
+    why:'Low PER means repeating the same mistakes without understanding why. High PER lets you course-correct fast and make decisions that actually align with your goals.'}
+};
+
+/* ═══════ BOOT ═══════ */
+document.addEventListener('DOMContentLoaded',()=>{
+  ld();
+  if(S.profile&&S.stats){
+    document.getElementById('ob').style.display='none';
+    document.getElementById('app').style.display='flex';
+    initApp();
+  } else {
+    typewrite();
+  }
+});
+function typewrite(){
+  const el=document.getElementById('ttext');const txt='[ DEEP PROFILE ASSESSMENT ]';
+  el.textContent='';let i=0;
+  const t=setInterval(()=>{el.textContent+=txt[i];i++;if(i>=txt.length)clearInterval(t);},52);
+}
+
+/* ═══════ ONBOARDING NAV ═══════ */
+function obTo(id){
+  document.querySelectorAll('.obs').forEach(s=>s.classList.remove('on'));
+  const el=document.getElementById('ob-'+id);el.classList.add('on');
+  const b=el.querySelector('.obbody');if(b)b.scrollTop=0;
+}
+const OBF={acc:[],hob:[],want:[],skills:[],hflags:[],prio:[]};
+function sR(g,v,el){
+  document.querySelectorAll('#rg-'+g+' .ch').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');OBF[g]=v;
+}
+function tM(el,v){
+  el.classList.toggle('on');
+  // detect group
+  const p=el.closest('[id^="cg-"]');if(!p)return;
+  const gid=p.id.replace('cg-','');
+  const arr=gid==='acc'?OBF.acc:gid==='hob'?OBF.hob:gid==='want'?OBF.want:gid==='sk'?OBF.skills:gid==='hf'?OBF.hflags:gid==='prio'?OBF.prio:[];
+  const i=arr.indexOf(v);if(i>-1)arr.splice(i,1);else arr.push(v);
+}
+
+/* Validators */
+function vS1(){
+  const n=document.getElementById('f-name').value.trim();
+  if(!n){toast('Enter your name');return;}
+  if(!document.getElementById('f-age').value){toast('Age is required');return;}
+  OBF.name=n;OBF.age=parseInt(document.getElementById('f-age').value);
+  OBF.sex=document.getElementById('f-sex').value||'unspecified';
+  OBF.height=parseFloat(document.getElementById('f-h').value)||170;
+  OBF.weight=parseFloat(document.getElementById('f-w').value)||65;
+  OBF.sleep=parseInt(document.getElementById('sl-sl').value);
+  obTo(2);
+}
+function vS2(){
+  if(!OBF.pro){toast('Select your situation');return;}
+  if(!OBF.liv){toast('Select where you live');return;}
+  if(!OBF.workh){toast('Select your work hours');return;}
+  obTo(3);
+}
+function vS3(){
+  if(!OBF.fit){toast('Select your fitness level');return;}
+  if(!OBF.wk){toast('Select workout preference');return;}
+  if(!OBF.wku){toast('Select your wake-up time');return;}
+  if(!OBF.pt){toast('Select your preferred time');return;}
+  OBF.pushups=parseInt(document.getElementById('sl-pu').value);
+  OBF.run=parseInt(document.getElementById('sl-ru').value);
+  OBF.hours=parseInt(document.getElementById('sl-fh').value);
+  obTo(4);
+}
+function vS6(){
+  if(!OBF.chl){toast('Select your biggest challenge');return;}
+  if(!OBF.resp){toast('Select your response style');return;}
+  if(!OBF.dis){toast('Select your discipline level');return;}
+  OBF.motiv=parseInt(document.getElementById('sl-mo').value);
+  OBF.stress=parseInt(document.getElementById('sl-st').value);
+  OBF.screen=parseInt(document.getElementById('sl-sc').value);
+  OBF.diet=OBF.diet||'average';
+  obTo(7);
+}
+function vS7(){
+  if(!OBF.goal){toast('Select your primary goal');return;}
+  if(!OBF.commit){toast('Select your commitment level');return;}
+  obTo('iq-intro');
+}
+
+/* ═══════ IQ TEST ═══════ */
+const IQQ=[
+  {q:"What comes next?\n2 → 4 → 8 → 16 → 32 → ?",o:["48","64","56","60"],a:1},
+  {q:"All Roses are Flowers. Some Flowers fade quickly.\nWhich must be true?",o:["All roses fade","Some roses may fade","No roses fade","Roses aren't flowers"],a:1},
+  {q:"Book is to Library as Painting is to ?",o:["Artist","Frame","Museum","Colour"],a:2},
+  {q:"Clock shows 3:15. Angle between hour and minute hands?",o:["0°","7.5°","15°","30°"],a:1},
+  {q:"Which number does NOT belong?\n3 — 7 — 11 — 14 — 19 — 23",o:["3","11","14","23"],a:2},
+  {q:"Rearrange 'CIFAIPC' — it spells the name of a:",o:["Country","Ocean","City","Animal"],a:1},
+  {q:"Sold for $12,000 at 20% profit. Original cost?",o:["$9,600","$10,000","$9,000","$10,500"],a:1},
+  {q:"Z Y X W V — what comes next?",o:["T","U","S","B"],a:1},
+  {q:"Today is Wednesday. What day is it 100 days from now?",o:["Monday","Tuesday","Friday","Saturday"],a:1},
+  {q:"Circle → Square → Triangle → Circle → Square → ?",o:["Circle","Square","Triangle","Hexagon"],a:2}
+];
+let iqI=0,iqS=0,iqD=false;
+function startIQ(){iqI=0;iqS=0;obTo('iq');renderIQ();}
+function renderIQ(){
+  const q=IQQ[iqI];iqD=false;
+  document.getElementById('iq-count').textContent='Question '+(iqI+1)+' / '+IQQ.length;
+  document.getElementById('iq-q').textContent=q.q;
+  document.getElementById('iq-next').style.display='none';
+  const L=['A','B','C','D'];
+  document.getElementById('iq-opts').innerHTML=q.o.map((o,i)=>
+    `<div class="iqo" onclick="ansIQ(${i},this)" id="iqo-${i}"><div class="opl">${L[i]}</div><span>${o}</span></div>`
+  ).join('');
+  const tf=document.getElementById('iq-timer');
+  tf.style.transition='none';tf.style.width='100%';
+  setTimeout(()=>{tf.style.transition='width 30s linear';tf.style.width='0%';},60);
+}
+function ansIQ(idx,el){
+  if(iqD)return;iqD=true;
+  document.querySelectorAll('.iqo').forEach(o=>o.style.pointerEvents='none');
+  const c=IQQ[iqI].a;
+  if(idx===c){el.classList.add('ok');iqS++;}
+  else{el.classList.add('bad');document.getElementById('iqo-'+c).classList.add('ok');}
+  document.getElementById('iq-next').style.display='flex';
+}
+function nextIQ(){
+  iqI++;
+  if(iqI>=IQQ.length){OBF.iqScore=iqS;OBF.iqPct=Math.round(iqS/IQQ.length*100);runAnalysis();}
+  else renderIQ();
+}
+
+/* ═══════ STAT CALCULATION ═══════ */
+function calcStats(d){
+  const cl=v=>Math.max(1,Math.min(100,Math.round(v)));
+  const bmi=d.height?(d.weight/((d.height/100)**2)):22;
+  const bmiS=bmi<18.5?40:bmi<25?100:bmi<30?62:38;
+  const fitM={none:12,light:38,moderate:66,active:92};const fitS=fitM[d.fit]||20;
+  const pushS=Math.min(100,d.pushups*2);const runS=Math.min(100,d.run*7);
+  const gymB=(d.wk==='gym'&&d.acc.includes('gym'))?7:0;
+  const injP=d.hflags.includes('injury')?-10:0;
+  const STR=cl(fitS*.36+pushS*.26+runS*.18+bmiS*.1+gymB+injP);
+
+  const iqBase=d.iqPct*.73;const skillB=Math.min(22,d.skills.length*4);
+  const screenP=Math.max(0,(16-d.screen)*1.4);
+  const readB=d.hob.includes('reading')||d.hob.includes('coding')||d.hob.includes('writing')?6:0;
+  const INT=cl(iqBase+skillB+screenP*.4+readB);
+
+  const outerB=d.acc.includes('outdoor')?5:0;
+  const sportB=d.hob.includes('sport')||d.hob.includes('fitness')?5:0;
+  const AGI=cl(fitS*.46+runS*.26+(10-Math.min(d.screen,10))*1.7+outerB+sportB);
+
+  const sleepS=(d.sleep>=7&&d.sleep<=9)?100:d.sleep>=6?65:d.sleep>=5?40:22;
+  const sleepBadP=d.hflags.includes('sleepbad')?-9:0;
+  const dietM={poor:18,average:50,good:78,excellent:100};const dietS=dietM[d.diet]||50;
+  const kitB=d.acc.includes('kitchen')?5:0;const lowEnP=d.hflags.includes('lowenergy')?-7:0;
+  const VIT=cl(sleepS*.37+dietS*.30+bmiS*.20+kitB+sleepBadP+lowEnP);
+
+  const disM={low:15,medium:44,high:70,vhigh:93};const disS=disM[d.dis]||40;
+  const stressI=(10-Math.min(d.stress,10))*7.5;
+  const motivB=(d.motiv||5)*2.8;
+  const respB={push:10,pause:5,avoid:-5,quit:-12}[d.resp]||0;
+  const chlP={procrastin:-6,inconsistent:-4,nomotiv:-9,distract:-5,doubt:0,overwhelm:-3}[d.chl]||0;
+  const axB=d.hflags.includes('anxiety')?-6:0;
+  const WIL=cl(disS*.38+stressI*.26+motivB*.12+respB*.1+chlP+axB);
+
+  const satB={great:8,ok:4,bad:0,lost:-4}[d.sat]||0;
+  const reflB=d.want.includes('meditate')||d.want.includes('journal')||d.want.includes('deepwork')?7:0;
+  const socB=d.soc==='intro'?4:0; // introverts tend to be more self-aware
+  const PER=cl(INT*.33+WIL*.27+AGI*.17+satB+reflB+socB+(d.motiv||5)*1.8);
+
+  return{STR,INT,AGI,VIT,WIL,PER};
+}
+
+function getRank(ov){
+  if(ov>=88)return{rank:'S',col:'#ffd700',cls:'Peak Performer'};
+  if(ov>=72)return{rank:'A',col:'#b44fff',cls:'High Achiever'};
+  if(ov>=56)return{rank:'B',col:'#45b7d1',cls:'Consistent Grinder'};
+  if(ov>=40)return{rank:'C',col:'#4ecdc4',cls:'Rising Individual'};
+  if(ov>=26)return{rank:'D',col:'#aaa',cls:'Dormant Potential'};
+  return{rank:'E',col:'#667',cls:'Starting Point'};
+}
+
+/* ═══════ ANALYSIS ═══════ */
+function runAnalysis(){
+  obTo('analyzing');
+  const msgs=['SCANNING PHYSICAL DATA...','ANALYZING LIFESTYLE...','PROCESSING PSYCHOLOGY...','READING IQ RESULTS...','EVALUATING RESOURCES...','MAPPING HOBBIES & GOALS...','COMPUTING ATTRIBUTES...','BUILDING TASK PROFILE...','GENERATING HABITS PLAN...','SYSTEM 1.0 ONLINE'];
+  let i=0;
+  const pp=document.getElementById('a-prog');const pc=document.getElementById('a-pct');const mg=document.getElementById('a-msg');
+  const iv=setInterval(()=>{
+    i++;const p=Math.round(i/msgs.length*100);
+    pp.style.width=p+'%';pc.textContent=p+'%';mg.textContent=msgs[Math.min(i-1,msgs.length-1)];
+    if(i>=msgs.length){clearInterval(iv);setTimeout(finalize,700);}
+  },450);
+}
+function finalize(){
+  const st=calcStats(OBF);
+  const ov=Math.round(Object.values(st).reduce((a,b)=>a+b,0)/6);
+  const{rank,col,cls}=getRank(ov);
+  S.profile={...OBF};S.stats=st;S.overall=ov;S.level=1;S.rank=rank;S.rankCol=col;S.cls=cls;
+  S.xp=0;S.xpMax=100;S.history=[];S.questsDate='';S.quests=[];
+  S.awakeningDate=new Date().toISOString().split('T')[0];S.currentDay=1;
+  S.ctaTaps=0;S.ctaDate='';S.bonusTasks=[];
+  sv();
+  document.getElementById('ob').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initApp();
+  toast('Welcome, '+OBF.name+'. System 1.0 is online.');
+}
+
+/* ═══════ APP INIT ═══════ */
+let rc=null,rc2=null;
+function initApp(){
+  renderDash();renderTaskPage();renderHistory();renderProfile();renderStatsPage();
+  checkDailyReset();renderHabits();startTimerLoop();
+  renderStreak();initCheckin();renderWeeklySummary();
+}
+
+/* ═══════ DASHBOARD ═══════ */
+function renderDash(){
+  const p=S.profile;
+  const rr=document.getElementById('d-ring');
+  rr.textContent=S.rank;rr.style.borderColor=S.rankCol;rr.style.color=S.rankCol;
+  rr.style.boxShadow=`0 0 32px ${S.rankCol}38,inset 0 0 14px ${S.rankCol}10`;
+  document.getElementById('d-name').textContent=p.name;
+  document.getElementById('d-class').textContent=S.cls;
+  document.getElementById('d-lv').textContent='LEVEL '+S.level;
+  document.getElementById('d-xpn').textContent=S.xp+' / '+S.xpMax+' XP';
+  setTimeout(()=>{document.getElementById('d-xpf').style.width=Math.min(100,Math.round(S.xp/S.xpMax*100))+'%';},80);
+  renderStatTiles('d-stats');
+  buildRadar('radar',rc,c=>{rc=c});
+  renderDashQuests();
+  renderStreak();
+  initCheckin();
+  renderWeeklySummary();
+}
+function renderStatTiles(cid){
+  document.getElementById(cid).innerHTML=Object.entries(S.stats).map(([k,v])=>{
+    const m=SM[k];
+    return`<div class="stl" onclick="openSS('${k}')" style="border-color:${m.col}28">
+      <div class="stn" style="color:${m.col}">${m.ico} ${k}</div>
+      <div class="stv" style="color:${m.col}">${v}</div>
+      <div class="stb"><div class="stbf" style="background:${m.col};width:${v}%"></div></div>
+    </div>`;
+  }).join('');
+}
+function buildRadar(cid,ex,cb){
+  if(ex)ex.destroy();
+  const el=document.getElementById(cid);if(!el)return;
+  cb(new Chart(el.getContext('2d'),{
+    type:'radar',
+    data:{labels:Object.keys(S.stats).map(k=>SM[k].full.split(' ')[0]),datasets:[{data:Object.values(S.stats),backgroundColor:'rgba(0,212,255,.08)',borderColor:'#00d4ff',borderWidth:2,pointBackgroundColor:'#00d4ff',pointBorderColor:'#030812',pointBorderWidth:2,pointRadius:4}]},
+    options:{responsive:true,scales:{r:{min:0,max:100,ticks:{display:false},grid:{color:'rgba(0,212,255,.06)'},pointLabels:{color:'#7ab3d4',font:{family:'Orbitron',size:9,weight:'700'}},angleLines:{color:'rgba(0,212,255,.06)'}}},plugins:{legend:{display:false}},animation:{duration:900,easing:'easeOutCubic'}}
+  }));
+}
+function openSS(k){
+  const m=SM[k];const v=S.stats[k];
+  document.getElementById('ss-ico').textContent=m.ico;
+  document.getElementById('ss-name').textContent=m.full;document.getElementById('ss-name').style.color=m.col;
+  document.getElementById('ss-sub').textContent=m.sub;
+  document.getElementById('ss-val').textContent=v;document.getElementById('ss-val').style.color=m.col;
+  document.getElementById('ss-bar').style.background=m.col;document.getElementById('ss-bar').style.width='0%';
+  document.getElementById('ss-desc').textContent=m.desc;
+  document.getElementById('ss-why').innerHTML=`<strong style="color:${m.col}">Your score: ${v}/100</strong> — ${v<=35?'Needs work. Your starting point — not your ceiling.':v<=65?'Developing. Keep building consistently.':'Strong. Maintain and push further.'}`;
+  document.getElementById('ssheet').classList.add('show');
+  setTimeout(()=>{document.getElementById('ss-bar').style.width=v+'%';},50);
+}
+function closeSS(e){if(e.target.id==='sbg'||e.target.id==='ssheet')document.getElementById('ssheet').classList.remove('show');}
+
+/* ═══════ TASK ENGINE ═══════ */
+// Every task: {id, t(tier 1-3), req(access needed), goal(goal filter),
+//              ico, name, detail, time, baseXP, stat}
+// goal: array of goals this task is appropriate for, or [] for universal
+
+const TASKS={
+  STR:[
+    // Tier 1
+    {id:'s1a',t:1,req:[],goal:[],ico:'⚔',name:'5 push-ups — any form',detail:'Knees on floor is fine. Form over speed.',time:'3 min',xp:14,stat:'STR'},
+    {id:'s1b',t:1,req:[],goal:[],ico:'⚔',name:'Wall-sit for 30 seconds',detail:'Back flat, thighs parallel. Breathe.',time:'2 min',xp:13,stat:'STR'},
+    {id:'s1c',t:1,req:[],goal:[],ico:'⚔',name:'10 slow bodyweight squats',detail:'2 seconds down, pause, 2 seconds up.',time:'3 min',xp:13,stat:'STR'},
+    {id:'s1d',t:1,req:[],goal:[],ico:'⚔',name:'Plank hold for 20 seconds',detail:'Forearms down, body straight, breathe.',time:'2 min',xp:13,stat:'STR'},
+    {id:'s1e',t:1,req:[],goal:[],ico:'⚔',name:'15 calf raises + 10 glute bridges',detail:'No equipment needed. Works anywhere.',time:'5 min',xp:15,stat:'STR'},
+    {id:'s1f',t:1,req:['gym'],goal:['gainmuscle'],ico:'⚔',name:'2 sets of machine rows — light weight',detail:'Learn the movement. Controlled reps.',time:'10 min',xp:19,stat:'STR'},
+    {id:'s1g',t:1,req:[],goal:['loseweight'],ico:'⚔',name:'20 bodyweight squats + 10 push-ups',detail:'Two rounds. Heart rate elevated = calorie burn.',time:'8 min',xp:16,stat:'STR'},
+    // Tier 2
+    {id:'s2a',t:2,req:[],goal:[],ico:'⚔',name:'3 × 15 push-ups',detail:'Rest 60s between sets. Slow on the way down.',time:'10 min',xp:30,stat:'STR'},
+    {id:'s2b',t:2,req:[],goal:[],ico:'⚔',name:'40 squats with 2-second pause',detail:'Maximum tension at the bottom.',time:'8 min',xp:28,stat:'STR'},
+    {id:'s2c',t:2,req:[],goal:[],ico:'⚔',name:'60-second plank hold',detail:'If you drop, rest 20s and continue.',time:'5 min',xp:27,stat:'STR'},
+    {id:'s2d',t:2,req:[],goal:[],ico:'⚔',name:'3 × 10 chair tricep dips',detail:'Elbows to 90 degrees. Controlled.',time:'8 min',xp:28,stat:'STR'},
+    {id:'s2e',t:2,req:[],goal:[],ico:'⚔',name:'5-minute bodyweight circuit',detail:'1min each: push-ups, squats, plank, lunges, rest.',time:'5 min',xp:34,stat:'STR'},
+    {id:'s2f',t:2,req:['gym'],goal:['gainmuscle','fitness'],ico:'⚔',name:'Upper body gym session',detail:'Bench, rows, shoulder press. 3 sets each.',time:'30 min',xp:48,stat:'STR'},
+    {id:'s2g',t:2,req:['equip'],goal:[],ico:'⚔',name:'Dumbbell workout — 4 exercises',detail:'Curls, press, rows, squats. 3×10 each.',time:'20 min',xp:42,stat:'STR'},
+    {id:'s2h',t:2,req:[],goal:['gainmuscle'],ico:'⚔',name:'3 × max push-ups with 90s rest',detail:'Push to failure each set. Track total reps.',time:'12 min',xp:36,stat:'STR'},
+    {id:'s2i',t:2,req:[],goal:['loseweight'],ico:'⚔',name:'Tabata circuit: 20s on / 10s off × 8 rounds',detail:'Jump squats or burpees. Maximum calorie burn.',time:'8 min',xp:38,stat:'STR'},
+    // Tier 3
+    {id:'s3a',t:3,req:[],goal:[],ico:'⚔',name:'50 total push-ups (any sets)',detail:'Track total. Beat it next session.',time:'15 min',xp:50,stat:'STR'},
+    {id:'s3b',t:3,req:[],goal:[],ico:'⚔',name:'10-min AMRAP: 5 push-ups + 10 squats',detail:'As many rounds as possible. Log your score.',time:'10 min',xp:56,stat:'STR'},
+    {id:'s3c',t:3,req:[],goal:[],ico:'⚔',name:'2-minute plank — restart if form breaks',detail:'No shortcuts. True 2 minutes.',time:'5 min',xp:46,stat:'STR'},
+    {id:'s3d',t:3,req:['gym'],goal:['gainmuscle'],ico:'⚔',name:'Heavy compound lift: squat or deadlift',detail:'4×5 at 80% max. Progressive overload.',time:'45 min',xp:70,stat:'STR'},
+    {id:'s3e',t:3,req:['equip'],goal:['gainmuscle'],ico:'⚔',name:'Add 2.5kg to last week\'s dumbbell weight',detail:'Progressive overload is the key to growth.',time:'25 min',xp:62,stat:'STR'},
+    {id:'s3f',t:3,req:[],goal:['loseweight'],ico:'⚔',name:'30-minute high-intensity bodyweight session',detail:'No rest over 20 seconds. Constant movement.',time:'30 min',xp:60,stat:'STR'},
+  ],
+  AGI:[
+    {id:'a1a',t:1,req:[],goal:[],ico:'◇',name:'15-minute walk outside',detail:'No phone. Any pace. Just move.',time:'15 min',xp:13,stat:'AGI'},
+    {id:'a1b',t:1,req:[],goal:[],ico:'◇',name:'5-minute full-body stretch',detail:'Neck, shoulders, hamstrings, calves.',time:'5 min',xp:11,stat:'AGI'},
+    {id:'a1c',t:1,req:[],goal:['loseweight'],ico:'◇',name:'3,000 steps today',detail:'Track on your phone. Every step counts.',time:'All day',xp:17,stat:'AGI'},
+    {id:'a1d',t:1,req:[],goal:[],ico:'◇',name:'10 jumping jacks + 10 high knees',detail:'Gets blood moving. Perfect warm-up.',time:'3 min',xp:11,stat:'AGI'},
+    {id:'a2a',t:2,req:[],goal:[],ico:'◇',name:'Jog 15 minutes without stopping',detail:'Slow pace is fine. Keep moving.',time:'15 min',xp:30,stat:'AGI'},
+    {id:'a2b',t:2,req:[],goal:[],ico:'◇',name:'10-minute full stretch routine',detail:'Hold each stretch 30 seconds. Breathe into it.',time:'10 min',xp:23,stat:'AGI'},
+    {id:'a2c',t:2,req:['outdoor'],goal:['loseweight'],ico:'◇',name:'7,000 steps today',detail:'Spread through the day.',time:'All day',xp:27,stat:'AGI'},
+    {id:'a2d',t:2,req:[],goal:[],ico:'◇',name:'5 sprint intervals: 30s on / 30s walk',detail:'Full effort on sprints.',time:'10 min',xp:36,stat:'AGI'},
+    {id:'a2e',t:2,req:['outdoor'],goal:[],ico:'◇',name:'20-minute outdoor run',detail:'Consistent pace. Track your distance.',time:'20 min',xp:38,stat:'AGI'},
+    {id:'a2f',t:2,req:[],goal:['loseweight'],ico:'◇',name:'30-minute brisk walk with 5 running intervals',detail:'Walk fast, sprint 30s every 5 minutes.',time:'30 min',xp:34,stat:'AGI'},
+    {id:'a3a',t:3,req:[],goal:[],ico:'◇',name:'Run 3km without stopping',detail:'Pace yourself for the full distance.',time:'20 min',xp:50,stat:'AGI'},
+    {id:'a3b',t:3,req:[],goal:[],ico:'◇',name:'20-minute HIIT: 40s on / 20s rest',detail:'6 exercises. Maximum effort.',time:'20 min',xp:54,stat:'AGI'},
+    {id:'a3c',t:3,req:['outdoor'],goal:['loseweight'],ico:'◇',name:'10,000 steps today',detail:'The gold standard. No shortcuts.',time:'All day',xp:44,stat:'AGI'},
+    {id:'a3d',t:3,req:['outdoor'],goal:[],ico:'◇',name:'5km run — beat your last time',detail:'Track your time. Aim for a personal record.',time:'30 min',xp:58,stat:'AGI'},
+  ],
+  INT:[
+    {id:'i1a',t:1,req:[],goal:[],ico:'◈',name:'Read 10 pages of any book',detail:'Fiction or non-fiction both build focus.',time:'15 min',xp:13,stat:'INT'},
+    {id:'i1b',t:1,req:[],goal:[],ico:'◈',name:'Watch one educational video (10+ min)',detail:'Science, history, or skill. Not entertainment.',time:'10 min',xp:11,stat:'INT'},
+    {id:'i1c',t:1,req:[],goal:[],ico:'◈',name:'Write 3 new things you learned today',detail:'Forces your brain to review and retain.',time:'5 min',xp:11,stat:'INT'},
+    {id:'i1d',t:1,req:[],goal:[],ico:'◈',name:'Learn and memorize 3 new words or concepts',detail:'Write definition + use each in a sentence.',time:'10 min',xp:13,stat:'INT'},
+    {id:'i1e',t:1,req:['laptop'],goal:['intelligence','career'],ico:'◈',name:'Complete one free online lesson',detail:'YouTube, Coursera, Khan Academy.',time:'20 min',xp:17,stat:'INT'},
+    {id:'i1f',t:1,req:['books'],goal:['intelligence'],ico:'◈',name:'Read one chapter of a non-fiction book',detail:'No phone nearby. Dedicated reading.',time:'20 min',xp:17,stat:'INT'},
+    {id:'i2a',t:2,req:[],goal:['intelligence'],ico:'◈',name:'Read 30 uninterrupted minutes',detail:'Phone face-down. Zero interruptions.',time:'30 min',xp:27,stat:'INT'},
+    {id:'i2b',t:2,req:[],goal:[],ico:'◈',name:'45-minute focused study session',detail:'One topic. Pomodoro timer. Take notes.',time:'45 min',xp:32,stat:'INT'},
+    {id:'i2c',t:2,req:[],goal:['intelligence'],ico:'◈',name:'Write a 1-page summary of something you know',detail:'Teaching forces full understanding.',time:'20 min',xp:30,stat:'INT'},
+    {id:'i2d',t:2,req:['laptop'],goal:['career','intelligence'],ico:'◈',name:'Practice a technical skill for 30 minutes',detail:'Code, design, write, research. Log progress.',time:'30 min',xp:36,stat:'INT'},
+    {id:'i3a',t:3,req:[],goal:['intelligence'],ico:'◈',name:'1-hour deep reading session',detail:'No distractions. Active comprehension.',time:'60 min',xp:46,stat:'INT'},
+    {id:'i3b',t:3,req:[],goal:[],ico:'◈',name:'Teach someone one concept you know well',detail:'Explaining exposes every gap in your knowledge.',time:'20 min',xp:50,stat:'INT'},
+    {id:'i3c',t:3,req:['laptop'],goal:['career','intelligence'],ico:'◈',name:'Complete a full course module or project',detail:'Structured progress. Log what you built.',time:'60 min',xp:54,stat:'INT'},
+    {id:'i3d',t:3,req:[],goal:['intelligence'],ico:'◈',name:'Write a 2-page analysis on a topic you are studying',detail:'Structures thinking and cements knowledge.',time:'40 min',xp:52,stat:'INT'},
+  ],
+  VIT:[
+    {id:'v1a',t:1,req:[],goal:[],ico:'♥',name:'Drink 2 liters of water today',detail:'Track refills. One bottle = 4 refills.',time:'All day',xp:13,stat:'VIT'},
+    {id:'v1b',t:1,req:[],goal:[],ico:'♥',name:'Sleep by 11 PM tonight',detail:'Set a 10:30 wind-down alarm right now.',time:'Evening',xp:15,stat:'VIT'},
+    {id:'v1c',t:1,req:[],goal:['loseweight'],ico:'♥',name:'Eat one whole fruit instead of a snack',detail:'Replace one snack with a piece of fruit.',time:'Any',xp:11,stat:'VIT'},
+    {id:'v1d',t:1,req:[],goal:['loseweight'],ico:'♥',name:'Skip one junk food item today',detail:'One small win builds the habit.',time:'All day',xp:13,stat:'VIT'},
+    {id:'v1e',t:1,req:['kitchen'],goal:[],ico:'♥',name:'Cook one home-made meal',detail:'You control every ingredient.',time:'20-40 min',xp:19,stat:'VIT'},
+    {id:'v1f',t:1,req:[],goal:['gainmuscle'],ico:'♥',name:'Eat 25-30g of protein at breakfast',detail:'Eggs, Greek yogurt, or protein shake.',time:'Morning',xp:16,stat:'VIT'},
+    {id:'v2a',t:2,req:[],goal:[],ico:'♥',name:'3 full meals with vegetables today',detail:'No skipping meals. Each has a veg component.',time:'All day',xp:27,stat:'VIT'},
+    {id:'v2b',t:2,req:[],goal:[],ico:'♥',name:'7–8 hours sleep tonight',detail:'Log your sleep time and wake time.',time:'Night',xp:27,stat:'VIT'},
+    {id:'v2c',t:2,req:[],goal:[],ico:'♥',name:'3L water + zero sugary drinks today',detail:'Water, tea, black coffee only.',time:'All day',xp:30,stat:'VIT'},
+    {id:'v2d',t:2,req:[],goal:[],ico:'♥',name:'10-minute breathing or meditation',detail:'4-7-8 breathing or body scan. Just sit.',time:'10 min',xp:23,stat:'VIT'},
+    {id:'v2e',t:2,req:['kitchen'],goal:[],ico:'♥',name:'Meal prep for the next 2 days',detail:'Cook in advance. Discipline meets nutrition.',time:'45 min',xp:42,stat:'VIT'},
+    {id:'v2f',t:2,req:[],goal:['loseweight'],ico:'♥',name:'Eat in a calorie deficit today',detail:'Reduce portion by 20%. No snacking after 8 PM.',time:'All day',xp:32,stat:'VIT'},
+    {id:'v2g',t:2,req:[],goal:['gainmuscle'],ico:'♥',name:'Hit your daily protein goal',detail:'Aim for 1.6–2g per kg of bodyweight.',time:'All day',xp:32,stat:'VIT'},
+    {id:'v3a',t:3,req:[],goal:[],ico:'♥',name:'Full clean eating day — zero processed food',detail:'Whole foods only: meat, veg, rice, fruit.',time:'All day',xp:46,stat:'VIT'},
+    {id:'v3b',t:3,req:[],goal:[],ico:'♥',name:'8 hours sleep — try to wake without alarm',detail:'Set backup alarm. Try to wake before it.',time:'Night',xp:46,stat:'VIT'},
+    {id:'v3c',t:3,req:['kitchen'],goal:['loseweight'],ico:'♥',name:'Track every meal today — time, food, portion',detail:'Calorie awareness changes behavior.',time:'All day',xp:40,stat:'VIT'},
+    {id:'v3d',t:3,req:[],goal:[],ico:'♥',name:'No screens 1 hour before bed',detail:'Blue light destroys sleep quality. Non-negotiable.',time:'Evening',xp:42,stat:'VIT'},
+  ],
+  WIL:[
+    {id:'w1a',t:1,req:[],goal:[],ico:'◉',name:'Wake up — zero snooze',detail:'One alarm. When it rings, you stand up.',time:'Morning',xp:18,stat:'WIL'},
+    {id:'w1b',t:1,req:[],goal:[],ico:'◉',name:'No phone for 1 hour straight',detail:'Feel the discomfort. That is the training.',time:'60 min',xp:18,stat:'WIL'},
+    {id:'w1c',t:1,req:[],goal:[],ico:'◉',name:'Do the task you have been avoiding',detail:'The one you keep pushing. Today.',time:'Varies',xp:22,stat:'WIL'},
+    {id:'w1d',t:1,req:[],goal:[],ico:'◉',name:'Sit in silence for 5 minutes',detail:'No music, no screen. Observe your thoughts.',time:'5 min',xp:13,stat:'WIL'},
+    {id:'w1e',t:1,req:[],goal:[],ico:'◉',name:'No social media before 12 PM today',detail:'Protect your morning. Check after noon.',time:'Morning',xp:15,stat:'WIL'},
+    {id:'w2a',t:2,req:[],goal:['discipline','career'],ico:'◉',name:'Tackle hardest task first — 45 min',detail:'Before email, messages, or social media.',time:'45 min',xp:32,stat:'WIL'},
+    {id:'w2b',t:2,req:[],goal:[],ico:'◉',name:'No social media before 12 PM',detail:'Your morning is your highest-leverage time.',time:'Morning',xp:28,stat:'WIL'},
+    {id:'w2c',t:2,req:[],goal:[],ico:'◉',name:'Write a to-do list and complete all items',detail:'3–5 realistic items. No carryover.',time:'Varies',xp:30,stat:'WIL'},
+    {id:'w2d',t:2,req:[],goal:[],ico:'◉',name:'Meditate for 10 minutes',detail:'Free app or just sit still. Breathe.',time:'10 min',xp:27,stat:'WIL'},
+    {id:'w2e',t:2,req:[],goal:['discipline'],ico:'◉',name:'Cold shower — full cold, 60+ seconds',detail:'The discomfort is exactly the point.',time:'5 min',xp:36,stat:'WIL'},
+    {id:'w3a',t:3,req:[],goal:['discipline','career'],ico:'◉',name:'2-hour deep work block — single task only',detail:'No phone. No breaks. Timer running.',time:'120 min',xp:54,stat:'WIL'},
+    {id:'w3b',t:3,req:[],goal:[],ico:'◉',name:'Zero screen entertainment all day',detail:'No YouTube, reels, Netflix. Productive use only.',time:'All day',xp:58,stat:'WIL'},
+    {id:'w3c',t:3,req:[],goal:[],ico:'◉',name:'Wake up 1 hour earlier than usual',detail:'Use the extra hour for yourself. No exceptions.',time:'Morning',xp:50,stat:'WIL'},
+    {id:'w3d',t:3,req:[],goal:[],ico:'◉',name:'Journal your day: wins, losses, lessons',detail:'Minimum 200 words. Brutally honest.',time:'20 min',xp:46,stat:'WIL'},
+  ],
+  PER:[
+    {id:'p1a',t:1,req:[],goal:[],ico:'◎',name:'Write 3 specific things you are grateful for',detail:'Specific, not generic. Makes it real.',time:'5 min',xp:11,stat:'PER'},
+    {id:'p1b',t:1,req:[],goal:[],ico:'◎',name:'10 minutes outside with no phone',detail:'Observe the world. Notice small details.',time:'10 min',xp:13,stat:'PER'},
+    {id:'p1c',t:1,req:[],goal:[],ico:'◎',name:'Write your one main goal for this week',detail:'One goal. One sentence. Be specific.',time:'5 min',xp:11,stat:'PER'},
+    {id:'p1d',t:1,req:[],goal:[],ico:'◎',name:'Review your day before sleeping (5 min)',detail:'What went well? What needs to change?',time:'5 min',xp:13,stat:'PER'},
+    {id:'p2a',t:2,req:[],goal:[],ico:'◎',name:'Meditate for 15 minutes',detail:'Breathe, notice thoughts without reacting.',time:'15 min',xp:27,stat:'PER'},
+    {id:'p2b',t:2,req:[],goal:[],ico:'◎',name:'Write one full page in a journal',detail:'Thoughts, goals, fears, wins. Unfiltered.',time:'15 min',xp:27,stat:'PER'},
+    {id:'p2c',t:2,req:[],goal:[],ico:'◎',name:'Have a difficult conversation you are avoiding',detail:'Resolve it. Clarity builds perception.',time:'Varies',xp:36,stat:'PER'},
+    {id:'p2d',t:2,req:[],goal:[],ico:'◎',name:'20 minutes in nature without distractions',detail:'Park, garden, any open space.',time:'20 min',xp:23,stat:'PER'},
+    {id:'p3a',t:3,req:[],goal:[],ico:'◎',name:'Write your 1-year vision in detail',detail:'Where are you? What have you built? Be specific.',time:'20 min',xp:46,stat:'PER'},
+    {id:'p3b',t:3,req:[],goal:[],ico:'◎',name:'Identify your top 3 fears — why are they irrational?',detail:'Name them. Examine them. Defuse them.',time:'20 min',xp:50,stat:'PER'},
+    {id:'p3c',t:3,req:[],goal:[],ico:'◎',name:'Meditate for 30 minutes',detail:'Extended sessions reshape how you process reality.',time:'30 min',xp:52,stat:'PER'},
+    {id:'p3d',t:3,req:[],goal:[],ico:'◎',name:'Audit last 7 days: what drained your energy?',detail:'List each drain and one action to eliminate it.',time:'15 min',xp:46,stat:'PER'},
+  ]
+};
+
+// Bonus tasks — comfort-zone breakers
+const BONUS_TASKS=[
+  {id:'bx1',ico:'🔥',name:'Cold shower for 2 full minutes',detail:'Stay in until you stop tensing. Complete control.',time:'5 min',xp:30},
+  {id:'bx2',ico:'🔥',name:'Do 100 squats today (any pace)',detail:'Break it into sets. Just finish the 100.',time:'15 min',xp:32},
+  {id:'bx3',ico:'🔥',name:'Talk to a stranger today',detail:'Cashier, neighbor, or someone nearby. Real conversation.',time:'5 min',xp:28},
+  {id:'bx4',ico:'🔥',name:'Write a letter to yourself in 1 year',detail:'What do you need to hear? Be honest.',time:'15 min',xp:26},
+  {id:'bx5',ico:'🔥',name:'Sit in total silence for 15 minutes — no phone',detail:'No distractions. No escape. Just present.',time:'15 min',xp:28},
+  {id:'bx6',ico:'🔥',name:'Do the thing on your list you fear most',detail:'You know what it is. Today is the day.',time:'Varies',xp:40},
+  {id:'bx7',ico:'🔥',name:'Eat zero processed food for the rest of today',detail:'Whatever is left of today — clean only.',time:'All day',xp:30},
+  {id:'bx8',ico:'🔥',name:'Walk to somewhere you would normally drive or take transport',detail:'Make your body do the work.',time:'Varies',xp:26},
+  {id:'bx9',ico:'🔥',name:'Read for 1 hour straight with no interruptions',detail:'Close everything. Just the book.',time:'60 min',xp:34},
+  {id:'bx10',ico:'🔥',name:'Write an honest list of your 5 biggest weaknesses',detail:'Not for anyone else. Just for you.',time:'15 min',xp:28},
+];
+
+function getTier(stat,lv){
+  const base=stat<=35?1:stat<=65?2:3;
+  const lvCap=Math.min(3,Math.floor(lv/5)+1);
+  return Math.min(base,lvCap);
+}
+function sRand(seed){let x=Math.sin(seed+1)*10000;return x-Math.floor(x);}
+function shuffle(arr,seed){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(sRand(seed+i*997)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function filterByAccess(pool,acc){
+  return pool.filter(t=>t.req.length===0||t.req.every(r=>acc.includes(r)));
+}
+
+function genTasks(day){
+  const st=S.stats;const p=S.profile;const lv=S.level;
+  const seed=day*1337+lv*41;const acc=p.acc||[];const goal=p.goal||'overall';
+
+  // Weighted stat selection — more focus on weakest
+  const ranked=Object.entries(st).sort((a,b)=>a[1]-b[1]);
+  // 10 slots: 2 weakest, 2 second weakest, 1 third, 1 fourth, 1 fifth, 1 sixth
+  // + 1 goal-aligned bonus, 1 will/habit slot
+  const slots=[
+    ranked[0][0],ranked[0][0],
+    ranked[1][0],ranked[1][0],
+    ranked[2][0],ranked[3][0],
+    ranked[4][0],ranked[5][0],
+    // goal-specific bonus
+    ['loseweight','fitness'].includes(goal)?'AGI':['gainmuscle'].includes(goal)?'STR':['intelligence','career'].includes(goal)?'INT':'PER',
+    'WIL' // always one WIL/habit task
+  ];
+
+  const used=new Set();const result=[];
+  slots.forEach((sk,si)=>{
+    const tier=getTier(st[sk],lv);
+    // Try exact tier first, then relax
+    const byGoal=filterByAccess(TASKS[sk],acc).filter(t=>t.t===tier&&(t.goal.length===0||t.goal.includes(goal)));
+    const anyTier=filterByAccess(TASKS[sk],acc).filter(t=>t.goal.length===0||t.goal.includes(goal));
+    const fallback=filterByAccess(TASKS[sk],acc);
+    const src=byGoal.length>0?byGoal:anyTier.length>0?anyTier:fallback;
+    for(const t of shuffle(src,seed+si*91+day*7)){
+      if(!used.has(t.id)){result.push({...t,done:false});used.add(t.id);break;}
+    }
+  });
+
+  // Fill to 10 if needed
+  if(result.length<10){
+    for(const[sk]of ranked){
+      if(result.length>=10)break;
+      for(const t of shuffle(filterByAccess(TASKS[sk],acc),seed+999)){
+        if(!used.has(t.id)&&result.length<10){result.push({...t,done:false});used.add(t.id);}
+      }
+    }
+  }
+  return result;
+}
+
+function getDayN(){
+  if(!S.awakeningDate)return 1;
+  const s=new Date(S.awakeningDate);const n=new Date();
+  s.setHours(0,0,0,0);n.setHours(0,0,0,0);
+  return Math.floor((n-s)/864e5)+1;
+}
+
+
+/* ═══════════════════════════════════════
+   STREAK SYSTEM
+═══════════════════════════════════════ */
+function getStreak(){
+  const hist=S.history||[];
+  const today=new Date().toDateString();
+  let streak=0;
+  // Check if today's tasks are done (counts today)
+  const todayDone=(S.quests||[]).length>0&&(S.quests||[]).every(t=>t.done);
+  if(todayDone)streak=1;
+  // Count backwards through history
+  const d=new Date();
+  for(let i=0;i<hist.length;i++){
+    const prev=new Date(d);
+    prev.setDate(prev.getDate()-(todayDone?i+1:i+1));
+    const prevStr=prev.toDateString();
+    const entry=hist.find(h=>h.date===prevStr&&h.doneCount>0);
+    if(entry)streak++;
+    else break;
+  }
+  return streak;
+}
+
+function getBestStreak(){
+  if(!S.bestStreak)S.bestStreak=0;
+  const cur=getStreak();
+  if(cur>S.bestStreak){S.bestStreak=cur;sv();}
+  return S.bestStreak;
+}
+
+function renderStreak(){
+  const streak=getStreak();
+  const best=getBestStreak();
+  const el=document.getElementById('streak-num');
+  const fl=document.getElementById('streak-flame');
+  const bl=document.getElementById('streak-best');
+  const dl=document.getElementById('streak-days-lbl');
+  const card=document.getElementById('streak-card');
+  if(!el)return;
+  el.textContent=streak;
+  bl.textContent='Best: '+best+' day'+(best!==1?'s':'');
+  if(streak===0){
+    fl.classList.add('streak-dead');
+    fl.textContent='💀';
+    dl.textContent='Start your streak!';
+    dl.style.color='var(--tx3)';
+  } else if(streak<3){
+    fl.classList.remove('streak-dead');
+    fl.textContent='🔥';
+    dl.textContent='Keep it going!';
+    dl.style.color='#ffa500';
+  } else if(streak<7){
+    fl.textContent='🔥';
+    dl.textContent=streak+' days strong!';
+    dl.style.color='#ffa500';
+  } else if(streak<14){
+    fl.textContent='🔥🔥';
+    dl.textContent='Week streak! 💪';
+    dl.style.color='var(--gr)';
+  } else if(streak<30){
+    fl.textContent='🔥🔥🔥';
+    dl.textContent='Unstoppable!';
+    dl.style.color='var(--gr)';
+  } else {
+    fl.textContent='⚡🔥⚡';
+    dl.textContent='LEGEND STATUS';
+    dl.style.color='var(--g)';
+  }
+}
+
+/* ═══════════════════════════════════════
+   MOOD + ENERGY CHECK-IN
+═══════════════════════════════════════ */
+function initCheckin(){
+  const today=new Date().toDateString();
+  const log=S.checkinLog||{};
+  const todayEntry=log[today];
+  const body=document.getElementById('checkin-body');
+  const doneLbl=document.getElementById('checkin-done-lbl');
+  if(!body)return;
+  if(todayEntry){
+    // Already done today — show compact summary
+    body.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;gap:20px;padding:6px 0">
+      <div style="text-align:center"><div style="font-size:28px">${getMoodEmoji(todayEntry.mood)}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx3);margin-top:4px;letter-spacing:1px">MOOD</div></div>
+      <div style="text-align:center"><div style="font-size:28px">${getEnergyEmoji(todayEntry.energy)}</div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--tx3);margin-top:4px;letter-spacing:1px">ENERGY</div></div>
+      <div style="text-align:center;flex:1"><div style="font-size:12px;color:var(--tx2)">${getMoodMsg(todayEntry.mood,todayEntry.energy)}</div></div>
+    </div>`;
+    if(doneLbl)doneLbl.style.display='';
+  } else {
+    // Reset buttons
+    document.querySelectorAll('#mood-row .emoji-btn, #energy-row .emoji-btn').forEach(b=>b.classList.remove('on'));
+    S._tmpMood=0;S._tmpEnergy=0;
+    if(doneLbl)doneLbl.style.display='none';
+    const note=document.getElementById('checkin-note');
+    if(note)note.style.display='none';
+  }
+}
+
+function getMoodEmoji(v){return['','😞','😕','😐','😊','😄'][v]||'😐';}
+function getEnergyEmoji(v){return['','🪫','😴','⚡','🔋','🚀'][v]||'⚡';}
+function getMoodMsg(m,e){
+  if(m>=4&&e>=4)return 'Great day ahead. Push hard.';
+  if(m<=2&&e<=2)return 'Tough day. Rest is valid.';
+  if(m<=2)return 'Mood is low. Small tasks only.';
+  if(e<=2)return 'Low energy. Prioritise sleep tonight.';
+  return 'Solid baseline. Stay consistent.';
+}
+
+function setMood(v,btn){
+  S._tmpMood=v;
+  document.querySelectorAll('#mood-row .emoji-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  trySubmitCheckin();
+}
+function setEnergy(v,btn){
+  S._tmpEnergy=v;
+  document.querySelectorAll('#energy-row .emoji-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  trySubmitCheckin();
+}
+function trySubmitCheckin(){
+  if(!S._tmpMood||!S._tmpEnergy)return;
+  const today=new Date().toDateString();
+  if(!S.checkinLog)S.checkinLog={};
+  S.checkinLog[today]={mood:S._tmpMood,energy:S._tmpEnergy,ts:Date.now()};
+  // Keep only last 90 days
+  const keys=Object.keys(S.checkinLog);
+  if(keys.length>90){delete S.checkinLog[keys[0]];}
+  sv();
+  setTimeout(()=>initCheckin(),200);
+  toast('Check-in saved ✓');
+}
+
+/* ═══════════════════════════════════════
+   WEEKLY SUMMARY
+═══════════════════════════════════════ */
+function getWeekData(){
+  const hist=S.history||[];
+  const today=new Date();
+  const weekDays=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date(today);d.setDate(today.getDate()-i);
+    const ds=d.toDateString();
+    const entry=hist.find(h=>h.date===ds)||null;
+    const isToday=ds===today.toDateString();
+    const todayDone=isToday&&(S.quests||[]).length>0&&(S.quests||[]).filter(t=>t.done).length;
+    const todayTotal=isToday?(S.quests||[]).length:0;
+    weekDays.push({
+      date:ds,day:['Su','Mo','Tu','We','Th','Fr','Sa'][d.getDay()],
+      done:entry?entry.doneCount:(isToday?todayDone:0),
+      total:entry?entry.total:(isToday?todayTotal:10),
+      xp:entry?entry.xp:(isToday?(S.quests||[]).filter(t=>t.done).reduce((s,t)=>s+(t.xp||0),0):0),
+      isToday
+    });
+  }
+  return weekDays;
+}
+
+function renderWeeklySummary(){
+  const wrap=document.getElementById('weekly-summary-wrap');
+  if(!wrap)return;
+  const days=getWeekData();
+  const totalDone=days.reduce((s,d)=>s+d.done,0);
+  const totalXP=days.reduce((s,d)=>s+d.xp,0);
+  const perfectDays=days.filter(d=>d.done>0&&d.done>=d.total).length;
+  const activeDays=days.filter(d=>d.done>0).length;
+  const maxDone=Math.max(...days.map(d=>d.done),1);
+  const dayN=new Date().getDay();
+  const weekLabel='Week of '+new Date(new Date().setDate(new Date().getDate()-dayN)).toLocaleDateString('en-GB',{month:'short',day:'numeric'});
+
+  // AI insight (offline)
+  const ranked=Object.entries(S.stats||{}).sort((a,b)=>a[1]-b[1]);
+  const insights=[
+    `${activeDays}/7 days active this week. ${activeDays>=5?'Outstanding consistency.':activeDays>=3?'Building momentum.':'Push for more days next week.'}`,
+    `${totalXP} XP earned this week. ${perfectDays} perfect day${perfectDays!==1?'s':''}.`,
+    `Your weakest stat is ${ranked[0]?ranked[0][0]:'WIL'}. Most tasks this week should target it.`,
+    `${S.level>1?'Level '+S.level+' reached.':''} Keep daily tasks as your non-negotiable.`
+  ];
+  const insight=insights[Math.floor(activeDays/2)%insights.length];
+
+  wrap.innerHTML=`<div class="weekly-card">
+    <div class="weekly-hdr">
+      <div style="font-size:14px">📊</div>
+      <div class="weekly-title">This Week</div>
+      <div class="weekly-wk">${weekLabel}</div>
+    </div>
+    <div class="weekly-body">
+      <div class="weekly-stats">
+        <div class="wstat"><div class="wstat-num">${activeDays}</div><div class="wstat-lbl">ACTIVE DAYS</div></div>
+        <div class="wstat"><div class="wstat-num" style="color:var(--g)">${totalXP}</div><div class="wstat-lbl">XP EARNED</div></div>
+        <div class="wstat"><div class="wstat-num" style="color:var(--gr)">${perfectDays}</div><div class="wstat-lbl">PERFECT</div></div>
+      </div>
+      <div class="weekly-bar-wrap">
+        <div class="weekly-bar-lbl"><span>Daily progress</span><span>${totalDone} tasks total</span></div>
+        <div style="display:flex;gap:5px;align-items:flex-end;height:48px">
+          ${days.map(d=>{
+            const pct=d.total>0?Math.round((d.done/d.total)*100):0;
+            const h=Math.max(4,Math.round((d.done/maxDone)*44));
+            const cls=d.done>=d.total&&d.done>0?'wday full':d.isToday?'wday today':'wday';
+            return`<div style="flex:1;display:flex;flex-direction:column;align-items:center">
+              <div class="${cls}" style="height:${h}px;width:100%"></div>
+              <div style="font-family:'Share Tech Mono',monospace;font-size:8px;color:${d.isToday?'var(--b)':'var(--tx3)'};margin-top:3px;letter-spacing:.5px">${d.day}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="weekly-insight">💡 ${insight}</div>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════
+   AI-GENERATED TASKS (live API)
+═══════════════════════════════════════ */
+function buildTaskPrompt(){
+  const p=S.profile;const st=S.stats;
+  const ranked=Object.entries(st).sort((a,b)=>a[1]-b[1]);
+  const lv=S.level;const day=S.currentDay||1;
+  const access=p.acc||[];
+  const tierWord=lv<=3?'beginner':lv<=7?'intermediate':'advanced';
+
+  return `You are a personal trainer and life coach AI. Generate exactly 10 personalised daily tasks for this person.
+
+PROFILE:
+- Name: ${p.name}, Age: ${p.age}, Goal: ${p.goal}, Body goal: ${p.body||'none'}
+- Profession: ${p.pro}, Living: ${p.liv}
+- Access: ${access.join(', ')||'home only — no gym, no outdoor space, no equipment'}
+- Fitness: ${p.fit}, Workout preference: ${p.wk}
+- Weakest stats: ${ranked.slice(0,3).map(r=>r[0]+' ('+r[1]+'/100)').join(', ')}
+- Strongest stat: ${ranked[ranked.length-1][0]+' ('+ranked[ranked.length-1][1]+'/100)'}
+- Main challenge: ${p.chl}, Discipline: ${p.dis}
+- Free time: ${p.hours}h/day, Preferred time: ${p.pt}
+- Level: ${lv} (${tierWord} difficulty)
+- Day ${day} of their journey
+
+RULES:
+1. Each task MUST be doable with their access (${access.join(', ')||'home only'})
+2. 3-4 tasks should target their weakest stats
+3. 1-2 tasks should target their primary goal (${p.goal})
+4. Difficulty appropriate for level ${lv} (${tierWord})
+5. Include a mix of physical, mental, and habit tasks
+6. Each task should be specific with clear instructions
+7. No gym tasks unless gym is in their access list
+8. No kitchen tasks unless kitchen is in their access list
+
+Return ONLY a JSON array, no other text. Format:
+[
+  {"name":"task name","detail":"specific instruction in one sentence","time":"X min","xp":20,"stat":"STR","diff":"BEGINNER"},
+  ...
+]
+stat must be one of: STR, INT, AGI, VIT, WIL, PER
+diff must be one of: BEGINNER, FIGHTER, ELITE
+xp should be 10-70 based on effort and difficulty`;
+}
+
+async function fetchAITasks(){
+  if(!hasApiKey())return null;
+  const model=API_MODELS[currentModel];
+  if(!model)return null;
+  try{
+    const text=await model.call(getApiKey(),buildTaskPrompt());
+    // Extract JSON from response
+    const match=text.match(/\[[\s\S]*\]/);
+    if(!match)throw new Error('No JSON array in response');
+    const tasks=JSON.parse(match[0]);
+    if(!Array.isArray(tasks)||tasks.length===0)throw new Error('Empty tasks array');
+    // Validate and sanitize
+    return tasks.slice(0,10).map((t,i)=>({
+      id:'ai_'+Date.now()+'_'+i,
+      name:t.name||'AI Task '+i,
+      detail:t.detail||'Complete this task.',
+      time:t.time||'15 min',
+      xp:Math.min(80,Math.max(10,parseInt(t.xp)||25)),
+      stat:['STR','INT','AGI','VIT','WIL','PER'].includes(t.stat)?t.stat:'WIL',
+      diff:['BEGINNER','FIGHTER','ELITE'].includes(t.diff)?t.diff:'BEGINNER',
+      ico:'◈',done:false,isAI:true,t:t.diff==='BEGINNER'?1:t.diff==='FIGHTER'?2:3
+    }));
+  }catch(err){
+    console.error('AI task fetch failed:',err);
+    return null;
+  }
+}
+
+async function genTasksWithAI(day){
+  // Always generate offline tasks as base
+  const offlineTasks=genTasks(day);
+  if(!hasApiKey())return offlineTasks;
+
+  // Show loading state
+  const qlist=document.getElementById('d-quests');
+  if(qlist)qlist.innerHTML='<div class="generating-msg">⬡ SYSTEM 1.0 GENERATING YOUR TASKS...</div>';
+
+  const aiTasks=await fetchAITasks();
+  if(!aiTasks||aiTasks.length<5)return offlineTasks; // fallback if AI fails or gives too few
+
+  return aiTasks;
+}
+
+function checkDailyReset(){
+  const today=new Date().toDateString();const day=getDayN();
+  if(S.questsDate!==today){
+    const prev=S.quests||[];
+    const done=prev.filter(q=>q.done);
+    if(done.length>0&&S.questsDate){
+      if(!S.history)S.history=[];
+      S.history.unshift({date:S.questsDate,day:S.currentDay||1,doneCount:done.length,total:prev.length,xp:done.reduce((s,t)=>s+(t.xp||0),0)});
+      S.history=S.history.slice(0,90);
+    }
+    S.questsDate=today;S.currentDay=day;S.ctaTaps=0;S.bonusTasks=[];
+    // Reset UI state
+    const msg=document.getElementById('cta-msg');
+    if(msg){msg.textContent='';msg.classList.remove('show');}
+    const bl=document.getElementById('d-bonus-list');
+    if(bl)bl.innerHTML='';
+    // Generate tasks — AI if key available, else offline
+    if(hasApiKey()){
+      S.quests=genTasks(day); // set offline first so app is usable immediately
+      sv();
+      genTasksWithAI(day).then(tasks=>{
+        S.quests=tasks;sv();
+        renderDashQuests();renderTaskPage();
+      });
+    } else {
+      S.quests=genTasks(day);
+    }
+    // Reset CTA
+    document.getElementById('cta-msg').classList.remove('show');
+
+    sv();
+  }
+  renderDashQuests();renderTaskPage();renderHistory();
+}
+
+function renderDashQuests(){
+  const day=S.currentDay||1;
+  const all=S.quests||[];
+  const bonus=S.bonusTasks||[];
+  const bonusUnlocked=bonus.length>0;
+  const regularDone=all.length>0&&all.every(t=>t.done);
+  const bonusDone=bonusUnlocked&&bonus.every(t=>t.done);
+  const earned=all.filter(t=>t.done).reduce((s,t)=>s+(t.xp||0),0)+(bonusUnlocked?bonus.filter(t=>t.done).reduce((s,t)=>s+(t.xp||0),0):0);
+  const total=all.reduce((s,t)=>s+(t.xp||0),0)+(bonusUnlocked?bonus.reduce((s,t)=>s+(t.xp||0),0):0);
+  document.getElementById('d-daylbl').textContent='DAY '+day;
+  document.getElementById('d-xpt').textContent=earned+' / '+total+' XP';
+  // Regular tasks — hide when all done
+  const qlist=document.getElementById('d-quests');
+  qlist.innerHTML=regularDone?'':all.slice(0,6).map(t=>tCard(t,false)).join('');
+  // Timer — show when regular tasks done
+  const tb=document.getElementById('d-timer-block');
+  const dmsg=document.getElementById('d-timer-done-msg');
+  if(regularDone){
+    tb.classList.add('show');
+    if(bonusUnlocked&&bonusDone)dmsg.textContent='✓ All done for today. You crushed it. Rest up.';
+    else if(bonusUnlocked)dmsg.textContent='✓ Daily tasks complete. Finish the bonus tasks below.';
+    else dmsg.textContent='✓ Daily tasks complete. New tasks unlock at midnight.';
+  } else {
+    tb.classList.remove('show');
+  }
+  // Bonus list inside cta-wrap
+  const blist=document.getElementById('d-bonus-list');
+  if(bonusUnlocked&&!bonusDone){
+    blist.innerHTML=`<div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:#ffa500;letter-spacing:2px;padding:8px 0 6px;text-align:center">🔥 BONUS TASKS — BREAK YOUR PATTERN</div>`+bonus.map(t=>tCard(t,true)).join('');
+  } else {
+    blist.innerHTML='';
+  }
+  // CTA button
+  const btn=document.getElementById('cta-btn');
+  const allFullyDone=regularDone&&(!bonusUnlocked||bonusDone);
+  if(allFullyDone){
+    btn.style.display='none';
+  } else if(bonusUnlocked&&!bonusDone){
+    btn.style.display='';btn.className='btn btn-orange';btn.textContent='✓ Complete Bonus Tasks';
+  } else {
+    btn.style.display='';btn.className='btn btn-green';btn.textContent='✓ Complete All Tasks';
+  }
+  // Unlock bonus button — only show when regular tasks done, bonus not yet unlocked
+  const ubtn=document.getElementById('unlock-bonus-btn');
+  if(ubtn){
+    if(regularDone&&!bonusUnlocked){ubtn.classList.add('show');}
+    else{ubtn.classList.remove('show');}
+  }
+}
+
+function renderTaskPage(){
+  const day=S.currentDay||1;
+  const all=S.quests||[];
+  const regularDone=all.length>0&&all.every(t=>t.done);
+  const earned=all.filter(t=>t.done).reduce((s,t)=>s+(t.xp||0),0);
+  const total=all.reduce((s,t)=>s+(t.xp||0),0);
+  document.getElementById('t-daylbl').textContent='Day '+day+' · '+new Date().toLocaleDateString('en-GB',{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('t-xpt').textContent=earned+' / '+total+' XP';
+  const tq=document.getElementById('t-quests');
+  tq.innerHTML=regularDone?'':all.map(t=>tCard(t,false)).join('');
+  const tb=document.getElementById('t-timer-block');
+  if(regularDone){
+    tb.classList.add('show');
+    document.getElementById('t-timer-done-msg').textContent='✓ Daily tasks complete. New tasks at midnight.';
+  } else {
+    tb.classList.remove('show');
+  }
+  const tbtn=document.getElementById('t-cta-btn');
+  if(regularDone){tbtn.style.display='none';}
+  else{tbtn.style.display='';tbtn.className='btn btn-green';tbtn.textContent='✓ Complete All Tasks';}
+}
+
+function tCard(t,isBonus){
+  if(t.isAI&&!isBonus){
+    // AI-generated task card has special styling
+    const m=SM[t.stat]||SM['WIL'];
+    const tc=t.t===1?'var(--tx3)':t.t===2?'var(--b)':'var(--g)';
+    const tl=t.diff||( t.t===1?'BEGINNER':t.t===2?'FIGHTER':'ELITE');
+    return`<div class="ai-task-card${t.done?' done':''}" onclick="toggleTask('${t.id}',false)">
+      <div class="ai-task-tag"><div class="ai-task-dot"></div>AI PERSONALISED</div>
+      <div class="qrow">
+        <div class="qico">${t.ico||'◈'}</div>
+        <div class="qbody">
+          <div class="qname">${t.name}</div>
+          <div class="qdetail">${t.detail}</div>
+          <div class="qt">⏱ ${t.time}</div>
+          <div class="qm">
+            <span class="qxp">+${t.xp} XP</span>
+            <span class="qtg" style="color:${m.col};border-color:${m.col}38">${t.stat}</span>
+            <span class="qtg" style="color:${tc};border-color:${tc}">${tl}</span>
+          </div>
+        </div>
+        <div class="qchk">${t.done?'✓':''}</div>
+      </div>
+    </div>`;
+  }
+  const m=SM[t.stat]||SM['WIL'];
+  const tc=t.t===1?'var(--tx3)':t.t===2?'var(--b)':'var(--g)';
+  const tl=t.t===1?'BEGINNER':t.t===2?'FIGHTER':t.t===3?'ELITE':'BONUS';
+  return`<div class="qcard${t.done?' done':''}" onclick="toggleTask('${t.id}',${isBonus})">
+    <div class="qrow">
+      <div class="qico">${t.ico}</div>
+      <div class="qbody">
+        <div class="qname">${t.name}</div>
+        <div class="qdetail">${t.detail}</div>
+        <div class="qt">⏱ ${t.time}</div>
+        <div class="qm">
+          <span class="qxp">+${t.xp} XP</span>
+          ${t.stat?`<span class="qtg" style="color:${m.col};border-color:${m.col}38">${t.stat}</span>`:''}
+          <span class="qtg" style="color:${isBonus?'#ffa500':tc};border-color:${isBonus?'rgba(255,165,0,.4)':tc}">${isBonus?'BONUS':tl}</span>
+        </div>
+      </div>
+      <div class="qchk">${t.done?'✓':''}</div>
+    </div>
+  </div>`;
+}
+
+function toggleTask(id,isBonus){
+  const arr=isBonus?(S.bonusTasks||[]):(S.quests||[]);
+  const t=arr.find(t=>t.id===id);if(!t)return;
+  t.done=!t.done;
+  if(t.done){addXP(t.xp);toast('+'+t.xp+' XP');}
+  else{subXP(t.xp);toast('Task unmarked');}
+  sv();renderDashQuests();renderTaskPage();
+  // Update streak when tasks change
+  renderStreak();
+}
+
+/* ═══════ UNLOCK BONUS BUTTON ═══════ */
+function unlockBonusTap(){
+  const bTasks=shuffle([...BONUS_TASKS],Date.now()).slice(0,5).map(t=>({...t,done:false,stat:null,t:null}));
+  S.bonusTasks=bTasks;
+  const msg=document.getElementById('cta-msg');
+  msg.textContent='5 bonus tasks unlocked. These will push you out of your comfort zone.';
+  msg.classList.add('show');
+  toast('🔥 Bonus tasks unlocked!');
+  sv();renderDashQuests();renderTaskPage();
+}
+
+/* ═══════ COMPLETE ALL — ESCALATING RESPONSE ═══════ */
+function ctaTap(){
+  const today=new Date().toDateString();
+  if(S.ctaDate!==today){S.ctaTaps=0;S.ctaDate=today;}
+  const all=S.quests||[];
+  const bonus=S.bonusTasks||[];
+  const bonusUnlocked=bonus.length>0;
+  // Complete bonus if unlocked and undone
+  if(bonusUnlocked&&!bonus.every(t=>t.done)){
+    let earned=0;bonus.forEach(t=>{if(!t.done){t.done=true;earned+=t.xp;}});
+    if(earned>0){addXP(earned);toast('+'+earned+' XP — Bonus tasks complete!');}
+    sv();renderDashQuests();renderTaskPage();return;
+  }
+  // Complete regular tasks if undone
+  if(!all.every(t=>t.done)){
+    let earned=0;all.forEach(t=>{if(!t.done){t.done=true;earned+=t.xp;}});
+    if(earned>0){addXP(earned);toast('+'+earned+' XP — All tasks complete!');}
+    sv();renderDashQuests();renderTaskPage();return;
+  }
+  // All done — escalating taps
+  S.ctaTaps=(S.ctaTaps||0)+1;
+  const msg=document.getElementById('cta-msg');
+  if(S.ctaTaps===1){
+    msg.textContent='Your tasks for today are complete. New tasks unlock at midnight. Rest and recover.';
+    msg.classList.add('show');toast('Come back tomorrow!');
+  } else if(S.ctaTaps===2){
+    msg.textContent='Pushing your limits is admirable — but recovery is part of the process. Rest up.';
+    msg.classList.add('show');toast('Take it slow, champion.');
+  } else if(S.ctaTaps===3){
+    msg.textContent='Come on. Take it slow. Your muscles and mind need rest to actually grow.';
+    msg.classList.add('show');toast('Rest is training too.');
+  } else if(S.ctaTaps===4){
+    msg.textContent='Still here? One more tap and you unlock bonus tasks. Fair warning: they will push you.';
+    msg.classList.add('show');toast('One more tap...');
+  } else if(S.ctaTaps>=5&&!bonusUnlocked){
+    const bTasks=shuffle([...BONUS_TASKS],Date.now()).slice(0,5).map(t=>({...t,done:false,stat:null,t:null}));
+    S.bonusTasks=bTasks;
+    msg.textContent='Fine. 5 bonus tasks. These will take you out of your comfort zone. No more after these.';
+    msg.classList.add('show');toast('🔥 Bonus tasks unlocked!');
+    sv();renderDashQuests();renderTaskPage();
+  } else if(S.ctaTaps>=5){
+    toast('That is all for today. See you tomorrow.');
+  }
+  sv();
+}
+
+/* ═══════ COUNTDOWN TIMER ═══════ */
+let timerInterval=null;
+function getMsToMidnight(){
+  const now=new Date(),mid=new Date(now);
+  mid.setHours(24,0,0,0);return mid-now;
+}
+function formatTimer(ms){
+  const tot=Math.max(0,Math.floor(ms/1000));
+  const h=Math.floor(tot/3600),m=Math.floor((tot%3600)/60),s=tot%60;
+  return{h:String(h).padStart(2,'0'),m:String(m).padStart(2,'0'),s:String(s).padStart(2,'0')};
+}
+function updateTimerDisplay(){
+  const t=formatTimer(getMsToMidnight());
+  ['d-th','t-th'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t.h;});
+  ['d-tm','t-tm'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t.m;});
+  ['d-ts','t-ts'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent=t.s;});
+}
+function startTimerLoop(){
+  if(timerInterval)clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval=setInterval(()=>{
+    updateTimerDisplay();
+    if(getMsToMidnight()<1000)setTimeout(()=>{checkDailyReset();renderDash();},1100);
+  },1000);
+}
+
+
+/* ═══════ XP + LEVELING ═══════ */
+function addXP(v){S.xp=(S.xp||0)+v;checkLvl();updXP();}
+function subXP(v){S.xp=Math.max(0,(S.xp||0)-v);updXP();}
+function checkLvl(){
+  while(S.xp>=(S.xpMax||100)){
+    S.xp-=S.xpMax;S.level++;S.xpMax=S.level*100;
+    const w=Object.entries(S.stats).sort((a,b)=>a[1]-b[1])[0][0];
+    S.stats[w]=Math.min(100,S.stats[w]+2);
+    const ov=Math.round(Object.values(S.stats).reduce((a,b)=>a+b,0)/6);
+    const{rank,col,cls}=getRank(ov);
+    S.rank=rank;S.rankCol=col;S.cls=cls;S.overall=ov;
+    document.getElementById('lv-n').textContent=S.level;
+    document.getElementById('lv-s').textContent=SM[w].full+' attribute enhanced by +2.';
+    document.getElementById('lvlov').classList.add('show');
+  }
+  sv();
+}
+function closeLvl(){document.getElementById('lvlov').classList.remove('show');renderDash();renderStatsPage();}
+function updXP(){
+  const pct=Math.min(100,Math.round(S.xp/S.xpMax*100));
+  document.getElementById('d-xpn').textContent=S.xp+' / '+S.xpMax+' XP';
+  document.getElementById('d-xpf').style.width=pct+'%';
+  document.getElementById('d-lv').textContent='LEVEL '+S.level;
+  const rr=document.getElementById('d-ring');
+  rr.textContent=S.rank;rr.style.borderColor=S.rankCol;rr.style.color=S.rankCol;
+  rr.style.boxShadow=`0 0 30px ${S.rankCol}36,inset 0 0 14px ${S.rankCol}10`;
+  document.getElementById('d-class').textContent=S.cls;
+}
+
+/* ═══════ HABITS PANEL ═══════ */
+function renderHabits(){
+  if(!S.profile)return;
+  const p=S.profile;const goal=p.goal||'overall';
+  const habitData={
+    loseweight:{
+      title:'Weight Loss Protocol',
+      habits:[
+        {num:'01',text:'<strong>Calorie deficit first.</strong> Eat 300-500 fewer calories than you burn. No need to starve — just reduce portions by 20%.'},
+        {num:'02',text:'<strong>Walk every day.</strong> 7,000-10,000 steps is more effective for fat loss than 30 minutes of gym work for most beginners.'},
+        {num:'03',text:'<strong>Protein at every meal.</strong> Aim for 1.6g per kg of bodyweight. Keeps you full and preserves muscle.'},
+        {num:'04',text:'<strong>Eliminate liquid calories.</strong> Juices, sodas, alcohol. Water and black coffee only.'},
+        {num:'05',text:'<strong>Sleep 7-9 hours.</strong> Sleep deprivation spikes cortisol which directly triggers fat storage.'},
+        {num:'06',text:'<strong>Weigh yourself weekly, not daily.</strong> Daily weight fluctuates by 2kg from water. Weekly average is truth.'},
+      ]
+    },
+    gainmuscle:{
+      title:'Muscle Building Protocol',
+      habits:[
+        {num:'01',text:'<strong>Progressive overload.</strong> Add weight or reps every week. Muscles only grow when forced to adapt.'},
+        {num:'02',text:'<strong>Protein: 1.8-2g per kg bodyweight.</strong> Without enough protein, no amount of training builds muscle.'},
+        {num:'03',text:'<strong>Train each muscle group 2x per week.</strong> Frequency drives hypertrophy faster than single sessions.'},
+        {num:'04',text:'<strong>Sleep is when you grow.</strong> 80% of muscle repair happens during deep sleep. 7-9 hours non-negotiable.'},
+        {num:'05',text:'<strong>Calorie surplus.</strong> Eat 200-300 calories above maintenance. You cannot build from nothing.'},
+        {num:'06',text:'<strong>Track your lifts.</strong> If you are not tracking, you cannot progressively overload with precision.'},
+      ]
+    },
+    intelligence:{
+      title:'Intelligence Development Protocol',
+      habits:[
+        {num:'01',text:'<strong>Read 20+ pages every day.</strong> Consistent readers compound knowledge. One book per month = 12 per year.'},
+        {num:'02',text:'<strong>Teach what you learn.</strong> Explain a concept out loud after studying it. Gaps in understanding become obvious.'},
+        {num:'03',text:'<strong>Write your thinking.</strong> Writing forces clarity. Journal, summaries, or notes after every learning session.'},
+        {num:'04',text:'<strong>Sleep and learning are linked.</strong> Memory consolidation happens during sleep. Study, then sleep, then review.'},
+        {num:'05',text:'<strong>Reduce passive consumption.</strong> Every hour on social media is an hour not building a skill.'},
+        {num:'06',text:'<strong>Spaced repetition.</strong> Review notes after 1 day, 1 week, 1 month. This 3x retention vs single reading.'},
+      ]
+    },
+    career:{
+      title:'Career & Business Protocol',
+      habits:[
+        {num:'01',text:'<strong>Deep work blocks.</strong> 2 uninterrupted hours on your most important project beats 6 hours of scattered effort.'},
+        {num:'02',text:'<strong>Build one skill per quarter.</strong> Breadth is overrated. Depth in one area creates real career leverage.'},
+        {num:'03',text:'<strong>Network actively.</strong> 80% of opportunities come through people you know. One meaningful conversation per week.'},
+        {num:'04',text:'<strong>Document everything.</strong> Track what you build, what you learn, what you produce. Your portfolio is your proof.'},
+        {num:'05',text:'<strong>Morning focus window.</strong> Do your highest-value work in the first 2 hours. Protect it like a meeting.'},
+        {num:'06',text:'<strong>Review and iterate weekly.</strong> 15 minutes on Sunday: what worked, what to change, what to focus on next week.'},
+      ]
+    },
+    discipline:{
+      title:'Discipline Building Protocol',
+      habits:[
+        {num:'01',text:'<strong>Start tiny.</strong> The goal is to build the identity of someone who shows up. Start with 2 minutes, then expand.'},
+        {num:'02',text:'<strong>Do not break the chain.</strong> Every day you complete your tasks, mark it on a calendar. Guard the streak.'},
+        {num:'03',text:'<strong>Remove friction.</strong> Lay out gym clothes the night before. Prepare your workspace before you sleep.'},
+        {num:'04',text:'<strong>No phone in the first 30 minutes.</strong> Starting your day on your terms sets the tone for everything that follows.'},
+        {num:'05',text:'<strong>Action precedes motivation.</strong> You will not feel like it. Do it anyway. The feeling follows action, not the reverse.'},
+        {num:'06',text:'<strong>One identity-based habit at a time.</strong> Master one before adding another. Stack them over 90 days, not 7.'},
+      ]
+    },
+    fitness:{
+      title:'Fitness Protocol',
+      habits:[
+        {num:'01',text:'<strong>Consistency beats intensity.</strong> 3 sessions per week for 6 months beats 7 sessions for 3 weeks.'},
+        {num:'02',text:'<strong>Progressive overload.</strong> Always aim to do slightly more than last time.'},
+        {num:'03',text:'<strong>Sleep is recovery.</strong> Your body gets stronger during rest, not during training.'},
+        {num:'04',text:'<strong>Protein and hydration.</strong> Two levers with the highest return. Start here.'},
+        {num:'05',text:'<strong>Track your sessions.</strong> What gets measured gets improved.'},
+        {num:'06',text:'<strong>Warm up and cool down.</strong> Injury prevention is the most important training variable for long-term progress.'},
+      ]
+    },
+    overall:{
+      title:'Balanced Growth Protocol',
+      habits:[
+        {num:'01',text:'<strong>Daily minimum standard.</strong> Set 3 non-negotiables each morning. These happen no matter what else does.'},
+        {num:'02',text:'<strong>Physical, mental, and habit — one task each.</strong> Balance across these three domains daily.'},
+        {num:'03',text:'<strong>Morning routine.</strong> First 30 minutes without your phone sets the quality of the entire day.'},
+        {num:'04',text:'<strong>Weekly review.</strong> Every Sunday: what improved, what slipped, what to prioritize next week.'},
+        {num:'05',text:'<strong>Compound habits.</strong> Exercise + reading + journaling done consistently for 90 days is transformative.'},
+        {num:'06',text:'<strong>Single focus.</strong> Pick the weakest area each week and give it extra attention. Fix the foundation first.'},
+      ]
+    }
+  };
+  const data=habitData[goal]||habitData.overall;
+  document.getElementById('habits-title').textContent=data.title;
+  document.getElementById('habits-body').innerHTML=data.habits.map(h=>
+    `<div class="habit-item"><div class="habit-num">${h.num}</div><div class="habit-text">${h.text}</div></div>`
+  ).join('');
+}
+
+/* ═══════ STATS PAGE ═══════ */
+function renderStatsPage(){
+  document.getElementById('stats-list').innerHTML=Object.entries(S.stats).map(([k,v])=>{
+    const m=SM[k];
+    return`<div class="sfc" onclick="openSS('${k}')">
+      <div class="sfct">
+        <div class="sfcico">${m.ico}</div>
+        <div style="flex:1"><div class="sfclbl" style="color:${m.col}">${m.full}</div><div class="sfcfull">${m.sub}</div></div>
+        <div class="sfcval" style="color:${m.col}">${v}</div>
+      </div>
+      <div class="sfcbw"><div class="sfcbf" style="background:${m.col};width:${v}%"></div></div>
+      <div class="sfcdesc">${m.desc.substring(0,82)}… <span style="color:var(--b);font-size:11px">tap</span></div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════ HISTORY ═══════ */
+function renderHistory(){
+  const hist=S.history||[];
+  const total=hist.reduce((s,h)=>s+(h.xp||0),0)+(S.xp||0);
+  document.getElementById('h-txp').textContent=total+' XP';
+  document.getElementById('h-xpf').style.width=Math.min(100,Math.round(total/(S.level*200+1)*100))+'%';
+  document.getElementById('h-list').innerHTML=hist.length===0?
+    '<div class="hempty">NO ENTRIES YET<br><br>Complete tasks to build your log.</div>':
+    hist.map(h=>`<div class="logitem"><div class="logday">Day ${h.day||'?'}</div><div class="logq">${h.doneCount}/${h.total} tasks</div><div class="logxp">+${h.xp} XP</div></div>`).join('');
+}
+
+/* ═══════ PROFILE + BOOK RECS ═══════ */
+function renderProfile(){
+  if(!S.profile)return;
+  const p=S.profile;
+  // Init API section
+  updateApiInstructions();
+  const savedKey=LS.get('api_key_'+(LS.get('api_model')||'gemini'));
+  const inp=document.getElementById('api-key-input');
+  if(inp)inp.value=savedKey?'••••••••••••••••••••••••':'';
+  // Set correct model button state
+  const savedModel=LS.get('api_model')||'gemini';
+  document.querySelectorAll('.api-model-btn').forEach((b,i)=>{
+    const models=['gemini','groq','openrouter','mistral'];
+    if(models[i]===savedModel)b.classList.add('on');else b.classList.remove('on');
+  });
+  const av=document.getElementById('p-av');
+  av.textContent=(p.name||'?')[0].toUpperCase();
+  av.style.color=S.rankCol||'var(--b)';av.style.borderColor=S.rankCol||'var(--b)';
+  av.style.boxShadow=`0 0 22px ${S.rankCol||'var(--b)'}38,inset 0 0 13px ${S.rankCol||'var(--b)'}10`;
+  document.getElementById('p-nm').textContent=p.name;
+  document.getElementById('p-cl').textContent=S.cls;
+  document.getElementById('p-lv').textContent='LEVEL '+S.level;
+  const bmi=p.height?(p.weight/((p.height/100)**2)).toFixed(1):'N/A';
+  document.getElementById('p-info').innerHTML=[
+    ['Rank',S.rank+' — '+S.cls],['Level','Level '+S.level],
+    ['Age',p.age+' yrs'],['Body',p.height+'cm · '+p.weight+'kg · BMI '+bmi],
+    ['IQ Result',p.iqPct+'% ('+p.iqScore+'/10)'],
+    ['Sleep',p.sleep+'h/night'],['Stress',p.stress+'/10'],
+    ['Screen',p.screen+'h/day'],['Free Time',p.hours+'h/day'],
+    ['Goal',p.goal],['Body Goal',p.body||'—'],
+    ['Total XP',(S.history||[]).reduce((s,h)=>s+(h.xp||0),0)+(S.xp||0)+' XP'],
+    ['Day',getDayN()],
+  ].map(([k,v])=>`<div class="irow"><span class="ikey">${k}</span><span class="ival">${v}</span></div>`).join('');
+  document.getElementById('p-ctx').innerHTML=[
+    ['Profession',p.pro||'—'],['Living',p.liv||'—'],
+    ['Workout',p.wk||'—'],['Access',(p.acc||[]).join(', ')||'—'],
+    ['Challenge',p.chl||'—'],['Discipline',p.dis||'—'],
+    ['Hobbies',(p.hob||[]).slice(0,4).join(', ')||'—'],
+    ['Wants to try',(p.want||[]).slice(0,4).join(', ')||'—'],
+    ['Commit',p.commit||'—'],['Social',p.soc||'—'],
+  ].map(([k,v])=>`<div class="irow"><span class="ikey">${k}</span><span class="ival">${v}</span></div>`).join('');
+  // Book recommendations
+  renderBooks();
+}
+
+function renderBooks(){
+  const p=S.profile;const goal=p.goal||'overall';
+  const books={
+    intelligence:[
+      {t:'Thinking, Fast and Slow',a:'Daniel Kahneman',why:'How your brain actually makes decisions. Foundational for INT.'},
+      {t:'The Art of Learning',a:'Josh Waitzkin',why:'How to learn deeply and perform under pressure.'},
+      {t:'Deep Work',a:'Cal Newport',why:'How to build the focus that produces extraordinary output.'},
+      {t:'A Mind for Numbers',a:'Barbara Oakley',why:'Practical science of how to learn anything faster.'},
+    ],
+    career:[
+      {t:'So Good They Can\'t Ignore You',a:'Cal Newport',why:'Why "follow your passion" is wrong — and what actually works.'},
+      {t:'The Lean Startup',a:'Eric Ries',why:'Build fast, test fast, learn fast. Applies to careers too.'},
+      {t:'Deep Work',a:'Cal Newport',why:'The skill that will separate you in any career.'},
+      {t:'Zero to One',a:'Peter Thiel',why:'How to build something truly unique.'},
+    ],
+    loseweight:[
+      {t:'Atomic Habits',a:'James Clear',why:'Systems over willpower. The operating manual for change.'},
+      {t:'Why We Get Fat',a:'Gary Taubes',why:'Science-backed breakdown of how nutrition actually works.'},
+      {t:'The Obesity Code',a:'Jason Fung',why:'Insulin, fasting, and the real mechanisms of weight loss.'},
+    ],
+    gainmuscle:[
+      {t:'Bigger Leaner Stronger',a:'Michael Matthews',why:'Evidence-based training and nutrition. No nonsense.'},
+      {t:'Atomic Habits',a:'James Clear',why:'Building the consistency to actually show up is the hardest part.'},
+      {t:'Starting Strength',a:'Mark Rippetoe',why:'Foundational barbell training for real strength.'},
+    ],
+    discipline:[
+      {t:'Atomic Habits',a:'James Clear',why:'The single best book on building habits. Start here.'},
+      {t:'Can\'t Hurt Me',a:'David Goggins',why:'What discipline looks like at its extreme. Very motivating.'},
+      {t:'The War of Art',a:'Steven Pressfield',why:'On overcoming resistance and doing the work.'},
+      {t:'Discipline Equals Freedom',a:'Jocko Willink',why:'Military-grade habits translated for everyday life.'},
+    ],
+    overall:[
+      {t:'Atomic Habits',a:'James Clear',why:'Build lasting habits. The foundation of all growth.'},
+      {t:'The 7 Habits of Highly Effective People',a:'Stephen Covey',why:'Timeless principles for personal effectiveness.'},
+      {t:'Thinking, Fast and Slow',a:'Daniel Kahneman',why:'Understand your own mind to make better decisions.'},
+      {t:'Deep Work',a:'Cal Newport',why:'Produce more by focusing on less.'},
+    ]
+  };
+  const list=books[goal]||books.overall;
+  document.getElementById('p-books').innerHTML=list.map(b=>
+    `<div class="irow" style="flex-direction:column;gap:3px;align-items:flex-start;padding:10px 0">
+      <div style="font-size:14px;font-weight:700;color:var(--tx)">${b.t}</div>
+      <div style="font-size:11px;color:var(--b);font-family:'Share Tech Mono',monospace;letter-spacing:1px">${b.a}</div>
+      <div style="font-size:12px;color:var(--tx3);line-height:1.5">${b.why}</div>
+    </div>`
+  ).join('');
+}
+
+/* ═══════ SYSTEM 1.0 AI ═══════ */
+/* ═══════ API KEY MANAGEMENT ═══════ */
+const API_MODELS={
+  gemini:{
+    name:'Gemini 1.5 Flash',
+    badge:'FREE · 1M tokens/day',
+    instructions:'1. Go to <strong>aistudio.google.com</strong><br>2. Click "Get API Key" → Create API Key<br>3. Copy and paste it here<br><em>No credit card. 1 million tokens/day free.</em>',
+    link:'https://aistudio.google.com/app/apikey',
+    call:async(key,prompt)=>{
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:700,temperature:0.85}})
+      });
+      const d=await r.json();
+      if(d.error)throw new Error(d.error.message);
+      return d.candidates[0].content.parts[0].text;
+    }
+  },
+  groq:{
+    name:'Groq Llama 3.1',
+    badge:'FREE · Fastest',
+    instructions:'1. Go to <strong>console.groq.com</strong><br>2. Sign up → API Keys → Create Key<br>3. Copy and paste it here<br><em>No credit card. 14,400 requests/day free.</em>',
+    link:'https://console.groq.com/keys',
+    call:async(key,prompt)=>{
+      const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{
+        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+        body:JSON.stringify({model:'llama-3.1-8b-instant',messages:[{role:'user',content:prompt}],max_tokens:700,temperature:0.85})
+      });
+      const d=await r.json();
+      if(d.error)throw new Error(typeof d.error==='string'?d.error:d.error.message||'Groq error');
+      return d.choices[0].message.content;
+    }
+  },
+  openrouter:{
+    name:'OpenRouter',
+    badge:'FREE · Many Models',
+    instructions:'1. Go to <strong>openrouter.ai</strong><br>2. Sign up → Keys → Create Key<br>3. Copy and paste it here<br><em>Free models available including Gemma, Mistral, Llama.</em>',
+    link:'https://openrouter.ai/keys',
+    call:async(key,prompt)=>{
+      const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'HTTP-Referer':'https://lifesystem.app','X-Title':'Life System 1.0'},
+        body:JSON.stringify({model:'meta-llama/llama-3.1-8b-instruct:free',messages:[{role:'user',content:prompt}],max_tokens:700})
+      });
+      const d=await r.json();
+      if(d.error)throw new Error(d.error.message||'OpenRouter error');
+      return d.choices[0].message.content;
+    }
+  },
+  mistral:{
+    name:'Mistral AI',
+    badge:'FREE TRIAL',
+    instructions:'1. Go to <strong>console.mistral.ai</strong><br>2. Sign up → API Keys → Create Key<br>3. Copy and paste it here<br><em>Free trial credits on signup.</em>',
+    link:'https://console.mistral.ai/api-keys/',
+    call:async(key,prompt)=>{
+      const r=await fetch('https://api.mistral.ai/v1/chat/completions',{
+        method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+        body:JSON.stringify({model:'mistral-small-latest',messages:[{role:'user',content:prompt}],max_tokens:700,temperature:0.85})
+      });
+      const d=await r.json();
+      if(d.error)throw new Error(d.error.message||'Mistral error');
+      return d.choices[0].message.content;
+    }
+  }
+};
+
+let currentModel=LS.get('api_model')||'gemini';
+
+function selectModel(model,btn){
+  currentModel=model;
+  LS.set('api_model',model);
+  document.querySelectorAll('.api-model-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  updateApiInstructions();
+}
+
+function updateApiInstructions(){
+  const m=API_MODELS[currentModel];
+  if(!m)return;
+  const el=document.getElementById('api-instructions');
+  if(el)el.innerHTML=(m.badge?`<span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--gr);letter-spacing:1px;border:1px solid rgba(46,213,115,.3);border-radius:4px;padding:2px 7px;margin-bottom:7px;display:inline-block">${m.badge}</span><br><br>`:'')+m.instructions;
+  const lnk=document.getElementById('api-link');
+  if(lnk){lnk.href=m.link;lnk.textContent='→ Get free key for '+m.name;}
+  // show saved key if exists
+  const saved=LS.get('api_key_'+currentModel);
+  const inp=document.getElementById('api-key-input');
+  if(inp)inp.value=saved?'••••••••••••••••••••••••':'';
+}
+
+function saveApiKey(){
+  const key=document.getElementById('api-key-input').value.trim();
+  if(!key){showApiStatus('Paste your API key first','err');return;}
+  if(key.startsWith('••')){showApiStatus('Already saved','ok');return;}
+  LS.set('api_key_'+currentModel,key);
+  document.getElementById('api-key-input').value='••••••••••••••••••••••••';
+  showApiStatus('✓ Key saved — AI features active','ok');
+}
+
+function clearApiKey(){
+  LS.set('api_key_'+currentModel,'');
+  const inp=document.getElementById('api-key-input');
+  if(inp)inp.value='';
+  showApiStatus('Key cleared','err');
+}
+
+function showApiStatus(msg,type){
+  const el=document.getElementById('api-status');
+  if(!el)return;
+  el.textContent=msg;el.className='api-status '+type;
+  setTimeout(()=>{el.className='api-status';},3500);
+}
+
+function getApiKey(){return LS.get('api_key_'+currentModel)||'';}
+function hasApiKey(){return !!getApiKey();}
+
+/* ═══════ AI RUN — Gemini/Groq with offline fallback ═══════ */
+function aiRun(mode){
+  const b=document.getElementById('ai-body');
+  b.classList.add('loading');
+  b.textContent=hasApiKey()?'Connecting to '+API_MODELS[currentModel].name+'...':'SYSTEM 1.0 PROCESSING...';
+  if(hasApiKey()){
+    callLiveAI(mode,b);
+  } else {
+    setTimeout(()=>{
+      b.classList.remove('loading');
+      b.innerHTML=mode==='analyze'?ai1Analyze():mode==='plan'?ai1Plan():mode==='motivate'?ai1Motivate():ai1Habits();
+    },520);
+  }
+}
+
+function buildProfile(){
+  const p=S.profile;const st=S.stats;
+  const bmi=p.height?(p.weight/((p.height/100)**2)).toFixed(1):22;
+  const ranked=Object.entries(st).sort((a,b)=>a[1]-b[1]);
+  const weakest=ranked.slice(0,2).map(r=>r[0]+':'+r[1]).join(', ');
+  const strongest=ranked[ranked.length-1][0]+':'+ranked[ranked.length-1][1];
+  return `Name: ${p.name}, Age: ${p.age}, Sex: ${p.sex}, BMI: ${bmi}.
+Living: ${p.liv}, Profession: ${p.pro}, Work hours: ${p.workh}/day.
+Access: ${(p.acc||[]).join(', ')||'none'}.
+Fitness: ${p.fit}, Workout preference: ${p.wk}, Push-ups: ${p.pushups}, Run: ${p.run}km.
+Sleep: ${p.sleep}h/night, Stress: ${p.stress}/10, Screen time: ${p.screen}h/day.
+Diet: ${p.diet}, Body goal: ${p.body||'none'}, Primary goal: ${p.goal}.
+Hobbies: ${(p.hob||[]).join(', ')||'none'}.
+Wants to try: ${(p.want||[]).join(', ')||'none'}.
+Skills: ${(p.skills||[]).join(', ')||'none'}.
+Mental challenge: ${p.chl}, Response to difficulty: ${p.resp}, Discipline: ${p.dis}.
+Motivation: ${p.motiv}/10, Life satisfaction: ${p.sat}.
+IQ test: ${p.iqPct}% (${p.iqScore}/10).
+Stats — STR:${st.STR} INT:${st.INT} AGI:${st.AGI} VIT:${st.VIT} WIL:${st.WIL} PER:${st.PER}.
+Weakest: ${weakest}. Strongest: ${strongest}.
+Rank: ${S.rank}, Level: ${S.level}, Class: ${S.cls}, Day: ${S.currentDay||1}.
+Total XP: ${(S.history||[]).reduce((s,h)=>s+(h.xp||0),0)+(S.xp||0)}.`;
+}
+
+function getPrompt(mode){
+  const profile=buildProfile();
+  const sys=`You are System 1.0 — a hyper-personalised life coach AI embedded in a self-improvement app. You have the user's complete profile. Be direct, specific, and use their actual data. No generic advice. Keep responses under 280 words. Use plain text, no markdown symbols.`;
+  const prompts={
+    analyze:`${sys}\n\nUser profile:\n${profile}\n\nGive a sharp personal analysis: their single biggest weakness and exactly why, their biggest strength and how to leverage it, one specific thing they must change this week based on their data, and a one-line verdict on where they are heading if they change nothing. Reference their actual numbers.`,
+    plan:`${sys}\n\nUser profile:\n${profile}\n\nCreate a personalised 7-day plan. Each day list 3 specific tasks (physical, mental, habit) that match their access (${(S.profile.acc||[]).join(',')||'home only'}), goal (${S.profile.goal}), free time (${S.profile.hours}h/day), and preferred time (${S.profile.pt}). Make Day 7 a recovery day. Be very specific — not generic.`,
+    motivate:`${sys}\n\nUser profile:\n${profile}\n\nWrite a powerful, personalised motivational message for this specific person on Day ${S.currentDay||1} of their journey. Reference their rank (${S.rank}), their challenge (${S.profile.chl}), and something specific from their profile. Make it feel like it was written only for them. No clichés. Be real.`,
+    habits:`${sys}\n\nUser profile:\n${profile}\n\nGive 5 specific daily habits this person must build to reach their goal (${S.profile.goal}). For each habit: what it is, why it matters for their specific situation, and the exact minimum version they can start today. Factor in their living situation (${S.profile.liv}), access (${(S.profile.acc||[]).join(',')||'none'}), and time (${S.profile.hours}h/day free).`
+  };
+  return prompts[mode]||prompts.analyze;
+}
+
+async function callLiveAI(mode,bodyEl){
+  const key=getApiKey();
+  const model=API_MODELS[currentModel];
+  if(!key||!model){
+    bodyEl.classList.remove('loading');
+    bodyEl.innerHTML=mode==='analyze'?ai1Analyze():mode==='plan'?ai1Plan():mode==='motivate'?ai1Motivate():ai1Habits();
+    return;
+  }
+  try{
+    const text=await model.call(key,getPrompt(mode));
+    bodyEl.classList.remove('loading');
+    bodyEl.innerHTML=formatAIResponse(text);
+  }catch(err){
+    console.error('AI error:',err);
+    // Fallback to offline
+    bodyEl.classList.remove('loading');
+    bodyEl.innerHTML=`<span style="color:var(--r);font-size:11px;font-family:'Share Tech Mono',monospace">API ERROR — using offline analysis</span><br><br>`+(mode==='analyze'?ai1Analyze():mode==='plan'?ai1Plan():mode==='motivate'?ai1Motivate():ai1Habits());
+  }
+}
+
+function formatAIResponse(text){
+  // Clean up and make readable
+  return text
+    .replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--tx)">$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em style="color:var(--tx2)">$1</em>')
+    .replace(/^#{1,3}\s+(.+)$/gm,'<strong style="color:var(--b)">$1</strong>')
+    .replace(/\n\n/g,'<br><br>')
+    .replace(/\n/g,'<br>');
+}
+
+/* ═══════ OFFLINE AI — System 1.0 fallback ═══════ */
+function ai1Analyze(){
+  const p=S.profile;const st=S.stats;
+  const ranked=Object.entries(st).sort((a,b)=>a[1]-b[1]);
+  const[w1,w2]=ranked;const strong=ranked[ranked.length-1];
+  const bmi=p.height?(p.weight/((p.height/100)**2)).toFixed(1):22;
+  const day=S.currentDay||1;
+
+  const wDiag={
+    STR:p.wk==='none'?`Your Strength (${st.STR}) is low and you have opted out of workouts — even 5 minutes of bodyweight work daily will reverse this.`:p.acc.includes('gym')?`Your Strength (${st.STR}) is your critical gap. You have gym access — use it 3x per week minimum.`:`Your Strength (${st.STR}) needs work. Bodyweight training in your room can transform this in 60 days.`,
+    INT:`Your Intelligence (${st.INT}) reflects both raw reasoning and learning habits. ${p.hob.includes('reading')?'You already read — go deeper.':'You are not deliberately feeding your mind. Start with 10 pages per day.'}`,
+    AGI:`Your Agility (${st.AGI}) reveals a sedentary pattern. ${p.acc.includes('outdoor')?'You have outdoor access — a 15-minute walk daily is the minimum.':'Even in-room movement: jumping jacks, stretching, pacing during calls.'}`,
+    VIT:`Your Vitality (${st.VIT}) is the cracked foundation. ${p.acc.includes('kitchen')?'You have kitchen access — cook at least one real meal per day.':'No kitchen? Focus on sleep and hydration first. These cost nothing.'}`,
+    WIL:`Your Willpower (${st.WIL}) is where plans die. Your challenge is ${p.chl} — ${p.chl==='procrastin'?'reduce activation energy: start with just 2 minutes':p.chl==='inconsistent'?'track every day — do not break the chain':p.chl==='nomotiv'?'motivation follows action. Start anyway.':p.chl==='distract'?'eliminate one distraction source this week':'close the tabs. Start the timer. Begin.'}.`,
+    PER:`Your Perception (${st.PER}) means you are reacting to life rather than shaping it. ${p.want.includes('journal')?'You want to journal — start with 3 sentences tonight.':'A 5-minute end-of-day review compounds fast into self-awareness.'}`
+  };
+  const sA={STR:`Your Strength (${st.STR}) anchors your physical capability.`,INT:`Your Intelligence (${st.INT}) is your sharpest edge.`,AGI:`Your Agility (${st.AGI}) — your body is already moving.`,VIT:`Your Vitality (${st.VIT}) — your foundation is solid.`,WIL:`Your Willpower (${st.WIL}) is your most powerful attribute.`,PER:`Your Perception (${st.PER}) gives you strategic advantage.`};
+  const goalN={fitness:'STR and AGI drive this. Every physical task is compound interest.',loseweight:'Calorie deficit + movement + sleep. All three must happen together.',gainmuscle:'Progressive overload + protein + sleep. Remove any one, results stall.',intelligence:'Read, reflect, write, teach. This cycle compresses learning dramatically.',career:'INT and WIL together. Deep work daily beats scattered effort always.',discipline:'WIL is the key stat. Every completed task is a vote for the person you are becoming.',overall:'Fix the weakest stat first. Balance is built from the bottom up, not the top down.'};
+
+  return`<strong style="color:var(--b)">[ SYSTEM 1.0 · DAY ${day} ]</strong><br><br>`+
+    `<strong>${p.name}</strong> · ${p.age}y · BMI ${bmi} · ${p.pro} · ${p.liv}<br>`+
+    `Overall: <strong style="color:var(--g)">${S.overall}/100</strong> · Rank ${S.rank} · Level ${S.level}<br><br>`+
+    `<strong style="color:var(--r)">CRITICAL → ${w1[0]}</strong><br>${wDiag[w1[0]]}<br><br>`+
+    `<strong style="color:var(--tx2)">SECONDARY → ${w2[0]}</strong><br>${wDiag[w2[0]]}<br><br>`+
+    `<strong style="color:var(--gr)">STRENGTH → ${strong[0]}</strong><br>${sA[strong[0]]}<br><br>`+
+    `<strong style="color:var(--g)">DIRECTIVE:</strong> ${goalN[p.goal]||goalN.overall}`;
+}
+
+function ai1Plan(){
+  const p=S.profile;const st=S.stats;
+  const ranked=Object.entries(st).sort((a,b)=>a[1]-b[1]);
+  const[w1,w2,w3]=ranked.map(r=>r[0]);
+  const day=S.currentDay||1;const hrs=p.hours||1;
+  const phys=p.wk==='none'?'Rest day — light walk is optional':
+    st.STR<=35?'5 push-ups + 10 squats (5 min)':
+    st.STR<=65?'3×15 push-ups + 20 squats + 60s plank':
+    p.acc.includes('gym')?'Full gym session (30-45 min)':'50 push-ups + 10-min AMRAP circuit';
+  const mind=st.INT<=35?'Read 10 pages':st.INT<=65?p.acc.includes('laptop')?'30-min study session':'Read 30 min + write key ideas':'1-hour deep learning — build or study';
+  const habit=st.WIL<=35?'No phone for 1 hour after waking':st.WIL<=65?'3 key tasks before any entertainment':'2-hour deep work block on priority project';
+  const days=[];
+  for(let d=1;d<=7;d++){
+    const foc=d<=2?w1:d<=4?w2:d<=6?w3:'recovery';const isR=d===7;
+    days.push(`<strong style="color:var(--b)">Day ${day+d-1}${isR?' — Recovery':' · '+foc}</strong><br>`+
+      (isR?`· Light walk ${p.acc.includes('outdoor')?'outside':''} 20 min<br>· Journal: what improved?<br>· Sleep by 10 PM`:
+      `· ${phys}<br>· ${mind}<br>· ${habit}`));
+  }
+  return`<strong style="color:var(--b)">[ 7-DAY PLAN ]</strong><br>`+
+    `Attack: <strong style="color:var(--r)">${w1}→${w2}→${w3}</strong> · ${hrs}h/day · ${p.pt} preferred<br><br>`+
+    days.join('<br><br>');
+}
+
+function ai1Motivate(){
+  const p=S.profile;const day=S.currentDay||1;
+  const total=(S.history||[]).reduce((s,h)=>s+(h.xp||0),0)+(S.xp||0);
+  const w=Object.entries(S.stats).sort((a,b)=>a[1]-b[1])[0];
+  const cMsg={
+    procrastin:'The person who delays is stealing from their future self. Start the 2-minute version. Now.',
+    inconsistent:'Consistency is not about feeling ready. It is about showing up when you do not.',
+    nomotiv:'Motivation is a lie your comfort zone tells you. Action creates motivation, not the reverse.',
+    distract:'Every notification is a bid for your future. Choose what you pay attention to.',
+    doubt:'Self-doubt is normal. Evidence is the antidote. Every completed task is evidence.',
+    overwhelm:'One task. The smallest one. Just that. Then the next. Stop looking at the whole mountain.'
+  };
+  const msgs=[
+    `Day ${day}. You came back. That separates you from who you were yesterday.`,
+    `Your ${SM[w[0]].full} is ${w[1]}/100. It moves in one direction. But only when you act.`,
+    `${total} XP. That is real time invested in yourself. Not a number — evidence.`,
+    cMsg[p.chl]||'Every day you complete your tasks, you become slightly harder to stop.',
+    `Rank ${S.rank}. Level ${S.level}. ${S.cls}. This is not your ceiling.`
+  ];
+  const pick=msgs.slice(day%msgs.length,(day%msgs.length)+2);
+  if(pick.length<2)pick.push(msgs[0]);
+  return`<strong style="color:var(--g)">[ SYSTEM 1.0 · ${(p.name||'').toUpperCase()} · DAY ${day} ]</strong><br><br>`+
+    pick.map(m=>`<em style="color:var(--tx)">"${m}"</em>`).join('<br><br>')+
+    `<br><br><strong style="color:var(--b)">${S.rank} · Level ${S.level} · ${S.cls}</strong>`;
+}
+
+function ai1Habits(){
+  const p=S.profile;
+  const habitTips={
+    loseweight:'Track everything for 7 days. Awareness alone reduces intake by 15-20%. Pair with daily walks and protein at every meal.',
+    gainmuscle:'Train each muscle group twice per week. Eat in a slight surplus. Sleep 8 hours. Without these three, nothing works.',
+    intelligence:'Read daily, take notes, then explain it to yourself out loud. This 3-step loop beats passive reading alone.',
+    career:'Identify your highest-leverage skill and spend 1 hour on it before anything else each morning.',
+    discipline:'Start smaller than you think you need to. The goal is to never miss. Not to go big and burn out.',
+    fitness:'Track your sessions. Without data, you cannot progressively overload. Progress requires measurement.',
+    overall:'Three non-negotiables each morning. Physical, mental, and one habit task. Build from there.'
+  };
+  const tip=habitTips[p.goal]||habitTips.overall;
+  return`<strong style="color:var(--g)">[ HABIT FORMATION — ${(p.goal||'overall').toUpperCase()} ]</strong><br><br>`+
+    `<strong style="color:var(--b)">${SM[Object.entries(S.stats).sort((a,b)=>a[1]-b[1])[0][0]].full} is your critical weakness.</strong><br><br>`+
+    tip+'<br><br>'+
+    `<strong>Your challenge is ${p.chl}.</strong> The fastest fix: reduce the activation energy of the task. Make starting easier, not the task smaller. Once you start, momentum carries you.`;
+}
+
+
+/* ═══════ NAV ═══════ */
+function showPg(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('active');
+  btn.classList.add('on');document.getElementById('view').scrollTop=0;
+  if(name==='history')renderHistory();
+  if(name==='tasks')renderTaskPage();
+  if(name==='profile'){renderProfile();}
+  if(name==='stats'){renderStatsPage();setTimeout(()=>{buildRadar('radar2',rc2,c=>{rc2=c;});},80);}
+  if(name==='home'){renderStreak();initCheckin();renderWeeklySummary();}
+}
+
+/* ═══════ UTILS ═══════ */
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100);
+}
+function confirmReset(){if(confirm('Erase ALL data?')){localStorage.clear();location.reload();}}
+
+// SW
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+/* ═══════ FAST TAP — fires click immediately, eliminates 300ms delay on mobile ═══════ */
+(function(){
+  if(!('ontouchstart' in window))return;
+  var startX,startY,moved;
+  document.addEventListener('touchstart',function(e){
+    var t=e.touches[0];startX=t.clientX;startY=t.clientY;moved=false;
+  },{passive:true});
+  document.addEventListener('touchmove',function(e){
+    if(!moved){var t=e.touches[0];if(Math.abs(t.clientX-startX)>10||Math.abs(t.clientY-startY)>10)moved=true;}
+  },{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(moved)return;
+    var tappable=e.target.closest('button,.ch,.stl,.qcard,.iqo,.sfc,.api-model-btn,.unlock-bonus-btn,.api-save-btn');
+    if(!tappable)return;
+    e.preventDefault();
+    tappable.click();
+  },{passive:false});
+})();
+</script>
+</body>
+</html>
